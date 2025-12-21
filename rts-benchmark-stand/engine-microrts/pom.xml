@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0
+         http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>com.mycompany.rtsstand</groupId>
+        <artifactId>rts-benchmark-stand</artifactId>
+        <version>1.0.0-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>engine-microrts</artifactId>
+    <name>Engine microRTS</name>
+    <description>Адаптер для движка microRTS</description>
+
+    <dependencies>
+        <dependency>
+            <groupId>com.mycompany.rtsstand</groupId>
+            <artifactId>engine-api</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>com.mycompany.rtsstand</groupId>
+            <artifactId>stand-core</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>org.slf4j</groupId>
+            <artifactId>slf4j-api</artifactId>
+        </dependency>
+
+        <!-- microRTS dependency -->
+        <!-- NOTE: Install microRTS locally first (see MICRORTS_SETUP.md) -->
+        <!-- Закомментировано для работы без microRTS (fallback режим) -->
+        <!--
+        <dependency>
+            <groupId>com.github.santiontanon</groupId>
+            <artifactId>microrts</artifactId>
+            <version>1.0.0</version>
+            <scope>system</scope>
+            <systemPath>${project.basedir}/../third_party/microrts/build/libs/microrts.jar</systemPath>
+            <optional>true</optional>
+        </dependency>
+        -->
+
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+</project>
+

@@ -1,0 +1,21 @@
+engineId: null-engine
+maps:
+  - map-8x8
+  - map-16x16
+unitSetId: standard-units
+factions:
+  - faction-a
+  - faction-b
+bots:
+  - bot-random
+  - bot-passive
+  - bot-aggressive
+repeats: 10
+maxTicks: 1000
+seedPolicy: DETERMINISTIC
+parallelism: 4
+logging:
+  verbose: false
+  saveReplays: false
+  saveTraces: false
+

@@ -1,0 +1,54 @@
+# Конфигурация эксперимента для microRTS движка
+#
+# NOTE: Для работы требуется установленный microRTS (см. MICRORTS_SETUP.md)
+# Без microRTS будет использован fallback режим для тестирования инфраструктуры
+
+engineId: microrts
+
+# Карты из microRTS
+# Доступные карты (примеры):
+# - maps/8x8/basesWorkers8x8.xml
+# - maps/16x16/basesWorkers16x16.xml  
+# - maps/24x24/basesWorkers24x24.xml
+maps:
+  - basesWorkers8x8
+  - basesWorkers16x16
+
+# Unit set (используется default от microRTS)
+unitSetId: default
+
+# Фракции (в microRTS обычно симметричны)
+factions:
+  - default
+
+# Боты для тестирования
+# Поддерживаемые типы (TODO: реализовать real адаптеры):
+# - random: RandomBiasedAI
+# - rush: WorkerRush
+# - passive: PassiveAI
+bots:
+  - bot-random
+  - bot-rush
+  - bot-passive
+
+# Количество повторов каждого матча
+repeats: 10
+
+# Максимальное количество тиков
+# microRTS: обычно матчи завершаются за 2000-5000 тиков
+maxTicks: 3000
+
+# Политика генерации seed
+# DETERMINISTIC - воспроизводимые результаты
+seedPolicy: DETERMINISTIC
+
+# Параллельность
+# Рекомендуется 4-8 для microRTS
+parallelism: 4
+
+# Логирование
+logging:
+  verbose: false
+  saveReplays: false
+  saveTraces: false
+
