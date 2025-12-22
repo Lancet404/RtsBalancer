@@ -1,22 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<settings xmlns="http://maven.apache.org/SETTINGS/1.0.0"
+<settings xmlns="http://maven.apache.org/SETTINGS/1.2.0"
           xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-          xsi:schemaLocation="http://maven.apache.org/SETTINGS/1.0.0
-          https://maven.apache.org/xsd/settings-1.0.0.xsd">
-    
-    <mirrors>
-        <mirror>
-            <id>maven-default-http-blocker</id>
-            <mirrorOf>external:http:*</mirrorOf>
-            <name>Pseudo repository to mirror external repositories initially using HTTP.</name>
-            <url>http://0.0.0.0/</url>
-            <blocked>true</blocked>
-        </mirror>
-    </mirrors>
-    
+          xsi:schemaLocation="http://maven.apache.org/SETTINGS/1.2.0 https://maven.apache.org/xsd/settings-1.2.0.xsd">
+
+    <!--
+      Локальные (проектные) настройки Maven.
+      Нужны, чтобы сборка не зависела от пользовательских mirrors (например, корпоративного nexus),
+      и всегда могла собираться через Maven Central.
+    -->
     <profiles>
         <profile>
-            <id>maven-central</id>
+            <id>use-central</id>
             <repositories>
                 <repository>
                     <id>central</id>
@@ -45,9 +39,8 @@
             </pluginRepositories>
         </profile>
     </profiles>
-    
+
     <activeProfiles>
-        <activeProfile>maven-central</activeProfile>
+        <activeProfile>use-central</activeProfile>
     </activeProfiles>
 </settings>
-

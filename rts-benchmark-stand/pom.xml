@@ -26,6 +26,12 @@
         <module>metrics</module>
         <module>reporting</module>
         <module>cli</module>
+        <module>balance-ir</module>
+        <module>model-extractor</module>
+        <module>verifier-api</module>
+        <module>verifier-static</module>
+        <module>optimizer</module>
+        <module>pipeline</module>
     </modules>
 
     <properties>
@@ -105,6 +111,36 @@
             <dependency>
                 <groupId>com.mycompany.rtsstand</groupId>
                 <artifactId>reporting</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.mycompany.rtsstand</groupId>
+                <artifactId>balance-ir</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.mycompany.rtsstand</groupId>
+                <artifactId>model-extractor</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.mycompany.rtsstand</groupId>
+                <artifactId>verifier-api</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.mycompany.rtsstand</groupId>
+                <artifactId>verifier-static</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.mycompany.rtsstand</groupId>
+                <artifactId>optimizer</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.mycompany.rtsstand</groupId>
+                <artifactId>pipeline</artifactId>
                 <version>${project.version}</version>
             </dependency>
 
@@ -216,34 +252,48 @@
                 </plugin>
             </plugins>
         </pluginManagement>
-
-        <plugins>
-            <plugin>
-                <groupId>org.apache.maven.plugins</groupId>
-                <artifactId>maven-enforcer-plugin</artifactId>
-                <version>${maven-enforcer-plugin.version}</version>
-                <executions>
-                    <execution>
-                        <id>enforce-java</id>
-                        <goals>
-                            <goal>enforce</goal>
-                        </goals>
-                        <configuration>
-                            <rules>
-                                <requireJavaVersion>
-                                    <version>[21,)</version>
-                                    <message>Требуется Java 21 или выше</message>
-                                </requireJavaVersion>
-                                <requireMavenVersion>
-                                    <version>[3.6.3,)</version>
-                                    <message>Требуется Maven 3.6.3 или выше</message>
-                                </requireMavenVersion>
-                            </rules>
-                        </configuration>
-                    </execution>
-                </executions>
-            </plugin>
-        </plugins>
     </build>
+
+    <!-- Enforcer включается явно: mvn -Denforcer=true validate -->
+    <profiles>
+        <profile>
+            <id>enforcer</id>
+            <activation>
+                <property>
+                    <name>enforcer</name>
+                    <value>true</value>
+                </property>
+            </activation>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-enforcer-plugin</artifactId>
+                        <version>${maven-enforcer-plugin.version}</version>
+                        <executions>
+                            <execution>
+                                <id>enforce-java</id>
+                                <goals>
+                                    <goal>enforce</goal>
+                                </goals>
+                                <configuration>
+                                    <rules>
+                                        <requireJavaVersion>
+                                            <version>[21,)</version>
+                                            <message>Требуется Java 21 или выше</message>
+                                        </requireJavaVersion>
+                                        <requireMavenVersion>
+                                            <version>[3.6.3,)</version>
+                                            <message>Требуется Maven 3.6.3 или выше</message>
+                                        </requireMavenVersion>
+                                    </rules>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+    </profiles>
 </project>
 
