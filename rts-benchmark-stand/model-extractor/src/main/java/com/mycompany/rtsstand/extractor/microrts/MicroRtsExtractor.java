@@ -27,8 +27,52 @@ public final class MicroRtsExtractor implements Extractor {
     public ParameterSchema extractSchema() {
         return new ParameterSchema(
                 List.of(
-                        new ParameterDef("worker_hp", 1.0, 10.0, 1.0, 5.0),
-                        new ParameterDef("barracks_cost", 1.0, 50.0, 1.0, 20.0)
+                        // Общие параметры игры
+                        new ParameterDef("max_cycles", 1000.0, 20000.0, 100.0, 10000.0),
+                        
+                        // Worker (рабочий) - основной юнит для сбора ресурсов и строительства
+                        new ParameterDef("worker_cost", 1.0, 3.0, 0.1, 1.0),
+                        new ParameterDef("worker_hp", 1.0, 5.0, 1.0, 1.0),
+                        new ParameterDef("worker_damage", 1.0, 3.0, 1.0, 1.0),
+                        new ParameterDef("worker_moveTime", 5.0, 20.0, 1.0, 10.0),
+                        new ParameterDef("worker_attackTime", 3.0, 10.0, 1.0, 5.0),
+                        new ParameterDef("worker_harvestTime", 10.0, 40.0, 1.0, 20.0),
+                        new ParameterDef("worker_produceTime", 30.0, 100.0, 5.0, 50.0),
+                        
+                        // Base (база) - главное здание
+                        new ParameterDef("base_cost", 5.0, 20.0, 1.0, 10.0),
+                        new ParameterDef("base_hp", 5.0, 20.0, 1.0, 10.0),
+                        new ParameterDef("base_produceTime", 150.0, 350.0, 10.0, 250.0),
+                        
+                        // Barracks (казармы) - производство военных юнитов
+                        new ParameterDef("barracks_cost", 2.0, 10.0, 1.0, 5.0),
+                        new ParameterDef("barracks_hp", 2.0, 8.0, 1.0, 4.0),
+                        new ParameterDef("barracks_produceTime", 50.0, 250.0, 10.0, 100.0),
+                        
+                        // Light (легкий юнит) - быстрый, но слабый боец
+                        new ParameterDef("light_cost", 1.0, 4.0, 0.5, 2.0),
+                        new ParameterDef("light_hp", 2.0, 8.0, 1.0, 4.0),
+                        new ParameterDef("light_damage", 1.0, 4.0, 1.0, 2.0),
+                        new ParameterDef("light_moveTime", 4.0, 12.0, 1.0, 8.0),
+                        new ParameterDef("light_attackTime", 3.0, 8.0, 1.0, 5.0),
+                        new ParameterDef("light_produceTime", 50.0, 120.0, 5.0, 80.0),
+                        
+                        // Heavy (тяжелый юнит) - медленный, но сильный танк
+                        new ParameterDef("heavy_cost", 2.0, 5.0, 0.5, 3.0),
+                        new ParameterDef("heavy_hp", 4.0, 12.0, 1.0, 8.0),
+                        new ParameterDef("heavy_damage", 2.0, 6.0, 1.0, 4.0),
+                        new ParameterDef("heavy_moveTime", 8.0, 15.0, 1.0, 10.0),
+                        new ParameterDef("heavy_attackTime", 3.0, 8.0, 1.0, 5.0),
+                        new ParameterDef("heavy_produceTime", 80.0, 180.0, 10.0, 120.0),
+                        
+                        // Ranged (дальнобойный юнит) - стреляет издалека
+                        new ParameterDef("ranged_cost", 1.5, 4.0, 0.5, 2.0),
+                        new ParameterDef("ranged_hp", 1.0, 3.0, 1.0, 1.0),
+                        new ParameterDef("ranged_damage", 1.0, 3.0, 1.0, 1.0),
+                        new ParameterDef("ranged_attackRange", 3.0, 5.0, 1.0, 3.0),
+                        new ParameterDef("ranged_moveTime", 6.0, 15.0, 1.0, 10.0),
+                        new ParameterDef("ranged_attackTime", 3.0, 8.0, 1.0, 5.0),
+                        new ParameterDef("ranged_produceTime", 60.0, 150.0, 10.0, 100.0)
                 ),
                 Map.of("engine", engineId())
         );

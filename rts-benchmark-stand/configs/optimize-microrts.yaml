@@ -1,0 +1,116 @@
+# Конфигурация оптимизации баланса для microRTS
+#
+# Этот конфиг запускает полноценный pipeline:
+# Extractor -> StaticVerifier -> (opt) UppaalVerifier -> SelfPlay -> NSGA-II -> Dashboard
+#
+# Оптимизируются параметры юнитов microRTS (worker_hp, barracks_cost, light_hp, heavy_cost, etc.)
+# Цели: fairness, diversity, apmProxy, avgDuration
+
+run:
+  # runId: optional; если не задан — будет timestamp
+  outDir: runs
+  baseSeed: 42
+
+engine:
+  engineId: microrts
+
+assets:
+  # Карты microRTS (из microrts-engine/resources/maps/)
+  maps:
+    - bases8x8
+  unitSetId: default
+  # Фракции (доступные: rush, macro, turtle)
+  # Используем одинаковые для симметрии (без фракционного баланса)
+  factions:
+    - rush
+    - rush
+
+bots:
+  # Портфель ботов для self-play (упрощенный для первого запуска)
+  portfolio:
+    - id: worker-rush
+      type: BUILTIN
+      impl: WorkerRush
+    - id: light-rush
+      type: BUILTIN
+      impl: LightRush
+    - id: random-biased
+      type: BUILTIN
+      impl: RandomBiased
+
+selfplay:
+  # Количество повторов каждой пары ботов на каждой карте
+  repeatsPerPair: 2
+  # Максимальное количество тиков (microRTS обычно завершается за 2000-5000 тиков)
+  maxTicks: 3000
+  scheduler:
+    type: round-robin
+    swapSides: true
+  parallelism:
+    mode: IN_PROCESS
+    # Рекомендуется 4-8 для microRTS на обычном железе
+    workers: 2
+
+verifier:
+  # Статическая верификация: быстрый пред-фильтр
+  enableStatic: true
+  # UPPAAL верификация: формальная проверка (требует установленного UPPAAL)
+  # Включите если хотите формальную верификацию перед self-play
+  enableUppaal: false
+  uppaal:
+    # Путь к verifyta (если не задан — берётся из UPPAAL_HOME или системного пути)
+    # verifytaPath: /usr/local/uppaal/bin-Linux/verifyta
+    # uppaalHome: /usr/local/uppaal
+    timeoutMs: 60000
+
+optimizer:
+  algorithm: NSGA2
+  budget:
+    # Количество оценок кандидатов (каждая оценка = full round-robin tournament)
+    # Для быстрого теста: 20-50
+    # Для реальной оптимизации: 200-500
+    evaluations: 5
+    populationSize: 3
+    offspringSize: 3
+  initialization:
+    # Latin Hypercube Sampling для начальной популяции
+    latinHypercubeInit: true
+    initialSamples: 5
+  objectives:
+    # Минимизируем: fairness (близость к 0.5 winrate), apmProxy (низкий apm проще), avgDuration (короткие матчи)
+    minimize: [fairness, apmProxy, avgDuration]
+    # Максимизируем: diversity (разнообразие стратегий)
+    maximize: [diversity]
+  constraints:
+    # Отбрасывать кандидатов, не прошедших верификацию (static/uppaal)
+    discardInfeasible: true
+  caching:
+    # Кэширование результатов оценки (переживает рестарты)
+    enabled: true
+    dir: runs/${runId}/cache
+
+dashboard:
+  # Генерировать HTML dashboard с графиками Парето, winrate matrix, APM, duration
+  enabled: true
+
+# Примечание:
+# Параметры, которые будут оптимизироваться, извлекаются из MicroRtsExtractor.buildSchema():
+# - worker_hp: int [1, 10]
+# - barracks_cost: int [1, 20]
+# - light_hp: int [1, 10]
+# - heavy_cost: int [1, 10]
+# - ranged_attackRange: int [1, 5]
+# - и другие (см. MicroRtsExtractor.java)
+#
+# Запуск:
+# java -jar cli/target/rts-stand-cli.jar optimize --config configs/optimize-microrts.yaml
+#
+# Результаты:
+# - runs/<runId>/pareto.json - Парето-оптимальные решения
+# - runs/<runId>/pareto.csv - CSV для анализа
+# - runs/<runId>/dashboard.html - интерактивный дашборд
+# - runs/<runId>/verifier_report.json - статистика отбракованных кандидатов
+# - runs/<runId>/summary.json - агрегаты лучшего решения
+# - runs/<runId>/matches.csv - детали матчей лучшего решения
+# - runs/<runId>/run.json - fingerprint и metadata запуска
+

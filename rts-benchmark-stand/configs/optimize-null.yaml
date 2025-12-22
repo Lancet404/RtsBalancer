@@ -1,0 +1,71 @@
+run:
+  # runId: optional; если не задан — будет timestamp
+  outDir: runs
+  baseSeed: 123
+
+engine:
+  engineId: null-engine
+
+assets:
+  maps:
+    - map-8x8
+  unitSetId: standard-units
+  factions:
+    - faction-a
+    - faction-b
+
+bots:
+  portfolio:
+    - id: random-biased
+      type: BUILTIN
+      impl: RandomBiased
+    - id: passive
+      type: BUILTIN
+      impl: RandomBiased
+      limits:
+        thinkTimeMs: 5
+        apmLimit: 1
+    - id: aggressive
+      type: BUILTIN
+      impl: LightRush
+
+selfplay:
+  repeatsPerPair: 2
+  maxTicks: 300
+  scheduler:
+    type: round-robin
+    swapSides: true
+  parallelism:
+    mode: IN_PROCESS
+    workers: 2
+
+verifier:
+  enableStatic: true
+  enableUppaal: false
+  uppaal:
+    # verifytaPath: /path/to/verifyta
+    # uppaalHome: /path/to/UPPAAL
+    timeoutMs: 30000
+
+optimizer:
+  algorithm: NSGA2
+  budget:
+    evaluations: 10
+    populationSize: 5
+    offspringSize: 5
+  initialization:
+    latinHypercubeInit: true
+    initialSamples: 5
+  objectives:
+    minimize: [fairness, apmProxy, avgDuration]
+    maximize: [diversity]
+  constraints:
+    discardInfeasible: true
+  caching:
+    enabled: true
+    dir: runs/${runId}/cache
+
+dashboard:
+  enabled: true
+
+

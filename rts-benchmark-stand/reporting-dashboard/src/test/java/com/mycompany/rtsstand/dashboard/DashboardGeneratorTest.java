@@ -53,7 +53,8 @@ class DashboardGeneratorTest {
                 200.0,
                 Map.of("botA", 12.3, "botB", 10.8),
                 Map.of("worker", 50.0, "base", 30.0, "barracks", 20.0),
-                Map.of("seed", "123", "populationSize", 40)
+                Map.of("seed", "123", "populationSize", 40),
+                null  // winrateMatrix (optional)
         );
 
         var verifier = new VerifierReport(

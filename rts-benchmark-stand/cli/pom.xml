@@ -45,6 +45,10 @@
             <groupId>com.mycompany.rtsstand</groupId>
             <artifactId>engine-microrts</artifactId>
         </dependency>
+        <dependency>
+            <groupId>com.mycompany.rtsstand</groupId>
+            <artifactId>pipeline</artifactId>
+        </dependency>
 
         <dependency>
             <groupId>info.picocli</groupId>
@@ -61,25 +65,21 @@
             <artifactId>logback-classic</artifactId>
         </dependency>
 
-        <!-- microRTS dependencies (для shade plugin) -->
+        <!-- microRTS dependencies из Maven Central (вместо system scope) -->
         <dependency>
             <groupId>org.jdom</groupId>
             <artifactId>jdom</artifactId>
-            <scope>system</scope>
-            <systemPath>${project.basedir}/../microrts-engine/lib/jdom.jar</systemPath>
+            <version>1.1</version>
         </dependency>
         <dependency>
             <groupId>com.eclipsesource.minimal-json</groupId>
             <artifactId>minimal-json</artifactId>
-            <scope>system</scope>
-            <systemPath>${project.basedir}/../microrts-engine/lib/minimal-json-0.9.4.jar</systemPath>
+            <version>0.9.4</version>
         </dependency>
         <dependency>
             <groupId>nz.ac.waikato.cms.weka</groupId>
             <artifactId>weka-stable</artifactId>
             <version>3.8.0</version>
-            <scope>system</scope>
-            <systemPath>${project.basedir}/../microrts-engine/lib/weka.jar</systemPath>
         </dependency>
 
         <dependency>
@@ -107,7 +107,8 @@
                                     <mainClass>com.mycompany.rtsstand.cli.Main</mainClass>
                                 </transformer>
                             </transformers>
-                            <!-- Включаем system dependencies -->
+                            <!-- КРИТИЧНО: Включаем system scope dependencies (JDOM, minimal-json, weka для microRTS) -->
+                            <includeSystemScope>true</includeSystemScope>
                             <artifactSet>
                                 <includes>
                                     <include>*:*</include>
@@ -123,7 +124,7 @@
                                     </excludes>
                                 </filter>
                             </filters>
-                            <finalName>rts-stand</finalName>
+                            <finalName>rts-stand-cli</finalName>
                         </configuration>
                     </execution>
                 </executions>

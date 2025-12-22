@@ -1,5 +1,6 @@
 package com.mycompany.rtsstand.engine.microrts;
 
+import com.mycompany.rtsstand.balance.ir.EnginePatch;
 import com.mycompany.rtsstand.bots.builtin.BuiltinMicroRtsBotFactory;
 import com.mycompany.rtsstand.bots.builtin.BotFactory;
 import com.mycompany.rtsstand.core.*;
@@ -35,6 +36,7 @@ public class MicroRtsEngine implements GameEngine {
     private final FactionProfileLoader factionLoader;
     private final BotFactory botFactory;
     private volatile Map<String, BotSpec> botSpecsById = Map.of();
+    private volatile EnginePatch appliedPatch = null;
     
     public MicroRtsEngine() {
         // Загружаем фракции из classpath
@@ -55,6 +57,138 @@ public class MicroRtsEngine implements GameEngine {
         }
         this.botSpecsById = Map.copyOf(map);
         log.info("Зарегистрировано {} ботов (BotSpec) в MicroRtsEngine", this.botSpecsById.size());
+    }
+    
+    /**
+     * Применяет патч к параметрам движка (изменяет баланс юнитов).
+     * 
+     * Патч изменяет базовый UnitTypeTable, который будет использоваться во всех последующих матчах.
+     * Формат ключа в scalarUpdates: "unitName_propertyName", например "worker_hp", "barracks_cost".
+     * 
+     * @param patch патч с изменениями параметров
+     */
+    public void applyPatch(EnginePatch patch) {
+        if (patch == null || patch.scalarUpdates() == null || patch.scalarUpdates().isEmpty()) {
+            log.info("Патч пуст, изменения не применены");
+            return;
+        }
+        
+        if (!patch.engineId().equals(getId())) {
+            log.warn("Патч предназначен для движка '{}', но текущий движок '{}'", 
+                    patch.engineId(), getId());
+            return;
+        }
+        
+        this.appliedPatch = patch;
+        log.info("Применен патч к MicroRtsEngine с {} изменениями", patch.scalarUpdates().size());
+    }
+    
+    /**
+     * Применяет изменения из патча к UnitTypeTable.
+     * 
+     * @param utt базовая таблица типов юнитов
+     */
+    private void applyPatchToUnitTypeTable(UnitTypeTable utt) {
+        if (appliedPatch == null || appliedPatch.scalarUpdates().isEmpty()) {
+            return;
+        }
+        
+        int appliedCount = 0;
+        for (Map.Entry<String, Double> entry : appliedPatch.scalarUpdates().entrySet()) {
+            String key = entry.getKey();
+            double value = entry.getValue();
+            
+            // Разбираем ключ: "unitName_propertyName"
+            int lastUnderscore = key.lastIndexOf('_');
+            if (lastUnderscore == -1) {
+                log.warn("Неверный формат ключа патча: '{}' (ожидается 'unitName_propertyName')", key);
+                continue;
+            }
+            
+            String unitName = key.substring(0, lastUnderscore);
+            String propertyName = key.substring(lastUnderscore + 1);
+            
+            // Конвертируем в формат microRTS (первая буква заглавная)
+            String microRtsUnitName = capitalize(unitName);
+            
+            UnitType unitType = utt.getUnitType(microRtsUnitName);
+            if (unitType == null) {
+                log.warn("Юнит '{}' не найден в UnitTypeTable (исходный ключ: '{}')", 
+                        microRtsUnitName, key);
+                continue;
+            }
+            
+            // Применяем изменение к соответствующему полю
+            boolean applied = applyPropertyChange(unitType, propertyName, value);
+            if (applied) {
+                appliedCount++;
+                log.debug("  Применено: {} = {} (юнит '{}')", propertyName, value, microRtsUnitName);
+            }
+        }
+        
+        log.info("Применено {} изменений из патча к UnitTypeTable", appliedCount);
+    }
+    
+    /**
+     * Применяет изменение к конкретному свойству юнита.
+     * 
+     * @return true если свойство найдено и изменено, false иначе
+     */
+    private boolean applyPropertyChange(UnitType unitType, String propertyName, double value) {
+        int intValue = (int) Math.round(value);
+        
+        switch (propertyName) {
+            case "cost":
+                unitType.cost = intValue;
+                return true;
+            case "hp":
+                unitType.hp = intValue;
+                return true;
+            case "minDamage":
+                unitType.minDamage = intValue;
+                return true;
+            case "maxDamage":
+                unitType.maxDamage = intValue;
+                return true;
+            case "attackRange":
+                unitType.attackRange = intValue;
+                return true;
+            case "produceTime":
+                unitType.produceTime = intValue;
+                return true;
+            case "moveTime":
+                unitType.moveTime = intValue;
+                return true;
+            case "attackTime":
+                unitType.attackTime = intValue;
+                return true;
+            case "harvestTime":
+                unitType.harvestTime = intValue;
+                return true;
+            case "returnTime":
+                unitType.returnTime = intValue;
+                return true;
+            case "harvestAmount":
+                unitType.harvestAmount = intValue;
+                return true;
+            case "sightRadius":
+                unitType.sightRadius = intValue;
+                return true;
+            default:
+                log.warn("Неизвестное свойство юнита: '{}' для юнита '{}'", 
+                        propertyName, unitType.name);
+                return false;
+        }
+    }
+    
+    /**
+     * Преобразует первую букву строки в заглавную.
+     */
+    private String capitalize(String str) {
+        if (str == null || str.isEmpty()) {
+            return str;
+        }
+        return str.substring(0, 1).toUpperCase() + str.substring(1);
     }
     
     @Override
@@ -89,6 +223,9 @@ public class MicroRtsEngine implements GameEngine {
         try {
             // Загружаем базовый UnitTypeTable
             UnitTypeTable baseUtt = new UnitTypeTable();
+            
+            // Применяем патч к базовым параметрам (если есть)
+            applyPatchToUnitTypeTable(baseUtt);
             
             // Применяем фракции если они указаны
             UnitTypeTable utt;

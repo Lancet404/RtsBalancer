@@ -28,8 +28,13 @@ public class RunAggregator {
         Objects.requireNonNull(matchSpecs, "matchSpecs не может быть null");
         
         // Создаем lookup map
+        // При дубликатах matchId берём первый (такое возможно для повторных матчей)
         Map<String, MatchSpec> specByMatchId = matchSpecs.stream()
-                .collect(Collectors.toMap(MatchSpec::getMatchId, spec -> spec));
+                .collect(Collectors.toMap(
+                        MatchSpec::getMatchId, 
+                        spec -> spec,
+                        (existing, replacement) -> existing  // при дубликате берём первый
+                ));
         
         // Вычисляем метрики
         WinrateMatrix winrates = computeWinrateMatrix(results, specByMatchId);

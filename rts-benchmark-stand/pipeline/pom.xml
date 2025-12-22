@@ -18,6 +18,31 @@
     <dependencies>
         <dependency>
             <groupId>com.mycompany.rtsstand</groupId>
+            <artifactId>stand-core</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.mycompany.rtsstand</groupId>
+            <artifactId>engine-api</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.mycompany.rtsstand</groupId>
+            <artifactId>engine-microrts</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.mycompany.rtsstand</groupId>
+            <artifactId>runner</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.mycompany.rtsstand</groupId>
+            <artifactId>tournament</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.mycompany.rtsstand</groupId>
+            <artifactId>metrics</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>com.mycompany.rtsstand</groupId>
             <artifactId>balance-ir</artifactId>
         </dependency>
         <dependency>
@@ -31,6 +56,10 @@
         <dependency>
             <groupId>com.mycompany.rtsstand</groupId>
             <artifactId>verifier-static</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.mycompany.rtsstand</groupId>
+            <artifactId>verifier-uppaal</artifactId>
         </dependency>
         <dependency>
             <groupId>com.mycompany.rtsstand</groupId>
@@ -56,12 +85,41 @@
             <artifactId>junit-jupiter</artifactId>
             <scope>test</scope>
         </dependency>
-        <dependency>
-            <groupId>com.mycompany.rtsstand</groupId>
-            <artifactId>verifier-uppaal</artifactId>
-            <scope>test</scope>
-        </dependency>
     </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <configuration>
+                    <!-- Интеграционные smoke-тесты запускаем только в профиле it -->
+                    <properties>
+                        <configurationParameters>junit.jupiter.tags.exclude=it</configurationParameters>
+                    </properties>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+
+    <profiles>
+        <profile>
+            <id>it</id>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-surefire-plugin</artifactId>
+                        <configuration>
+                            <properties>
+                                <configurationParameters>junit.jupiter.tags.include=it</configurationParameters>
+                            </properties>
+                        </configuration>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+    </profiles>
 </project>
 
 

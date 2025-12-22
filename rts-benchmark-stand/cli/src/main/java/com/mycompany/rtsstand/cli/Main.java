@@ -12,7 +12,8 @@ import picocli.CommandLine.Command;
     version = "1.0.0",
     description = "Стенд для бенчмаркинга RTS ботов",
     subcommands = {
-        RunCommand.class
+        RunCommand.class,
+        OptimizeCommand.class
     }
 )
 public class Main {

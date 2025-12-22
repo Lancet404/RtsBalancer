@@ -82,7 +82,8 @@ public class DashboardGeneratorManualTest {
                 210.0,
                 Map.of("botA", 12.5, "botB", 11.2),
                 Map.of("Worker", 45.0, "Base", 25.0, "Barracks", 15.0, "Heavy", 10.0, "Ranged", 5.0),
-                Map.of("seed", 123, "populationSize", 40, "maxEvaluations", 200)
+                Map.of("seed", 123, "populationSize", 40, "maxEvaluations", 200),
+                null  // winrateMatrix (optional)
         );
     }
 
