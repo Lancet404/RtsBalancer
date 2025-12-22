@@ -86,7 +86,7 @@ public final class StaticVerifier implements Verifier {
         metrics.put("checkedRules", (double) rules.size());
         metrics.put("failedProperties", (double) failed.size());
 
-        return new VerificationResult(ok, "static", List.copyOf(failed), metrics);
+        return new VerificationResult(ok, "static", List.copyOf(failed), metrics, null);
     }
 
     private static Map<String, Double> resolveWithDefaults(Map<String, ParameterDef> defs, ParameterVector parameters) {

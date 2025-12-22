@@ -53,9 +53,10 @@ class Nsga2OptimizerTest {
             if (x < 0.2) {
                 return new VerificationResult(false, "static",
                         List.of(new Violation("static.feasible", "x=%s < 0.2".formatted(x))),
-                        Map.of());
+                        Map.of(),
+                        null);
             }
-            return new VerificationResult(true, "static", List.of(), Map.of());
+            return new VerificationResult(true, "static", List.of(), Map.of(), null);
         };
 
         // Uppaal: y <= 0.9
@@ -64,9 +65,10 @@ class Nsga2OptimizerTest {
             if (y > 0.9) {
                 return new VerificationResult(false, "uppaal",
                         List.of(new Violation("uppaal.safe", "y=%s > 0.9".formatted(y))),
-                        Map.of());
+                        Map.of(),
+                        null);
             }
-            return new VerificationResult(true, "uppaal", List.of(), Map.of());
+            return new VerificationResult(true, "uppaal", List.of(), Map.of(), null);
         };
 
         // Self-play: deterministic objectives; гарантируем, что его не вызывают для infeasible.

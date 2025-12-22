@@ -10,6 +10,7 @@ import com.mycompany.rtsstand.optimizer.Nsga2Optimizer;
 import com.mycompany.rtsstand.balance.ir.VerificationResult;
 import com.mycompany.rtsstand.verifier.Verifier;
 import com.mycompany.rtsstand.verifier.staticverifier.StaticVerifier;
+import com.mycompany.rtsstand.dashboard.DashboardGenerator;
 
 import java.io.IOException;
 import java.nio.file.Path;
@@ -81,11 +82,7 @@ public final class OptimizationPipeline {
                     throw new IllegalStateException("enableUppaalVerifier=true, но uppaalVerifierOrNull=null");
                 }
                 var patch = extractor.apply(p);
-                var model = new FormalModelBundle(
-                        "formal-model-stub",
-                        s,
-                        Map.of("engineId", extractor.engineId())
-                );
+                var model = extractor.buildFormalModel(p, s);
                 return uppaalVerifierOrNull.verify(model, patch);
             };
         }
@@ -99,6 +96,14 @@ public final class OptimizationPipeline {
                 cache,
                 outDir
         );
+
+        // Генерируем dashboard
+        try {
+            DashboardGenerator.generate(outDir);
+        } catch (IOException e) {
+            // Логируем ошибку, но не прерываем pipeline
+            System.err.println("Не удалось создать dashboard: " + e.getMessage());
+        }
 
         return outDir;
     }

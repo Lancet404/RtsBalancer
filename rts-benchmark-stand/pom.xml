@@ -30,8 +30,10 @@
         <module>model-extractor</module>
         <module>verifier-api</module>
         <module>verifier-static</module>
+        <module>verifier-uppaal</module>
         <module>optimizer</module>
         <module>pipeline</module>
+        <module>reporting-dashboard</module>
     </modules>
 
     <properties>
@@ -135,12 +137,22 @@
             </dependency>
             <dependency>
                 <groupId>com.mycompany.rtsstand</groupId>
+                <artifactId>verifier-uppaal</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.mycompany.rtsstand</groupId>
                 <artifactId>optimizer</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
                 <groupId>com.mycompany.rtsstand</groupId>
                 <artifactId>pipeline</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.mycompany.rtsstand</groupId>
+                <artifactId>reporting-dashboard</artifactId>
                 <version>${project.version}</version>
             </dependency>
 

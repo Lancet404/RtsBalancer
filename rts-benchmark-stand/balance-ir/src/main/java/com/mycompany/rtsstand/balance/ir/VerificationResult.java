@@ -10,7 +10,8 @@ public record VerificationResult(
         boolean ok,
         String backend,
         List<Violation> failedProperties,
-        Map<String, Double> metrics
+        Map<String, Double> metrics,
+        String error
 ) {
 }
 

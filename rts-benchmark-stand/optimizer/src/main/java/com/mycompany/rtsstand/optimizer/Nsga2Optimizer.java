@@ -317,7 +317,7 @@ public final class Nsga2Optimizer {
         return new ParetoEntry(
                 p,
                 objectives,
-                new VerificationResult(true, "verified", List.of(), Map.of()),
+                new VerificationResult(true, "verified", List.of(), Map.of(), null),
                 Map.of(
                         "seed", Long.toString(cfg.seed()),
                         "evaluatedAt", Instant.now().toString()

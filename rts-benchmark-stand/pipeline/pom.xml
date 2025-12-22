@@ -36,6 +36,10 @@
             <groupId>com.mycompany.rtsstand</groupId>
             <artifactId>optimizer</artifactId>
         </dependency>
+        <dependency>
+            <groupId>com.mycompany.rtsstand</groupId>
+            <artifactId>reporting-dashboard</artifactId>
+        </dependency>
 
         <dependency>
             <groupId>com.fasterxml.jackson.core</groupId>
@@ -50,6 +54,11 @@
         <dependency>
             <groupId>org.junit.jupiter</groupId>
             <artifactId>junit-jupiter</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>com.mycompany.rtsstand</groupId>
+            <artifactId>verifier-uppaal</artifactId>
             <scope>test</scope>
         </dependency>
     </dependencies>
