@@ -49,7 +49,7 @@ public class RoundRobinScheduler {
         List<MatchSpec> matches = new ArrayList<>();
         int matchIndex = 0;
         
-        List<String> bots = spec.getBots();
+        List<String> bots = spec.getBotIds();
         List<String> maps = spec.getMaps();
         List<String> factions = spec.getFactions();
         
@@ -225,7 +225,8 @@ public class RoundRobinScheduler {
      * Формула: maps × factionPairs × botPairs × repeats × 2 (swap)
      */
     public int calculateExpectedMatchCount() {
-        int botPairs = spec.getBots().size() * (spec.getBots().size() - 1) / 2;
+        int botCount = spec.getBots().size();
+        int botPairs = botCount * (botCount - 1) / 2;
         int factionPairs = spec.getFactions().size() == 1 
                 ? 1 
                 : spec.getFactions().size() * spec.getFactions().size();

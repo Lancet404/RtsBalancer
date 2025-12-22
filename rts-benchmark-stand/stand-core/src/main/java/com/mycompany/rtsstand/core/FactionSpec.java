@@ -14,6 +14,8 @@ public class FactionSpec {
     private final List<String> startingEntities;
     private final Set<String> allowedEntities;
     private final Map<String, Double> statMultipliers;
+    private final List<CustomUnitDef> customUnits;
+    private final List<UnitModifier> unitModifiers;
 
     @JsonCreator
     public FactionSpec(
@@ -21,7 +23,9 @@ public class FactionSpec {
             @JsonProperty("startResources") Map<String, Integer> startResources,
             @JsonProperty("startingEntities") List<String> startingEntities,
             @JsonProperty("allowedEntities") Set<String> allowedEntities,
-            @JsonProperty("statMultipliers") Map<String, Double> statMultipliers) {
+            @JsonProperty("statMultipliers") Map<String, Double> statMultipliers,
+            @JsonProperty("customUnits") List<CustomUnitDef> customUnits,
+            @JsonProperty("unitModifiers") List<UnitModifier> unitModifiers) {
         this.id = Objects.requireNonNull(id, "id не может быть null");
         this.startResources = startResources != null ? 
             Map.copyOf(startResources) : Collections.emptyMap();
@@ -31,6 +35,10 @@ public class FactionSpec {
             Set.copyOf(allowedEntities) : Collections.emptySet();
         this.statMultipliers = statMultipliers != null ? 
             Map.copyOf(statMultipliers) : Collections.emptyMap();
+        this.customUnits = customUnits != null ? 
+            List.copyOf(customUnits) : Collections.emptyList();
+        this.unitModifiers = unitModifiers != null ? 
+            List.copyOf(unitModifiers) : Collections.emptyList();
         
         validate();
     }
@@ -77,6 +85,14 @@ public class FactionSpec {
         return statMultipliers;
     }
 
+    public List<CustomUnitDef> getCustomUnits() {
+        return customUnits;
+    }
+
+    public List<UnitModifier> getUnitModifiers() {
+        return unitModifiers;
+    }
+
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
@@ -86,13 +102,15 @@ public class FactionSpec {
                 startResources.equals(that.startResources) &&
                 startingEntities.equals(that.startingEntities) &&
                 allowedEntities.equals(that.allowedEntities) &&
-                statMultipliers.equals(that.statMultipliers);
+                statMultipliers.equals(that.statMultipliers) &&
+                customUnits.equals(that.customUnits) &&
+                unitModifiers.equals(that.unitModifiers);
     }
 
     @Override
     public int hashCode() {
         return Objects.hash(id, startResources, startingEntities, 
-                           allowedEntities, statMultipliers);
+                           allowedEntities, statMultipliers, customUnits, unitModifiers);
     }
 
     @Override

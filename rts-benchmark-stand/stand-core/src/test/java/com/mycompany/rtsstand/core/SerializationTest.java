@@ -40,9 +40,15 @@ class SerializationTest {
               - humans
               - orcs
             bots:
-              - bot1
-              - bot2
-              - bot3
+              - id: bot1
+                type: BUILTIN
+                impl: RandomBiased
+              - id: bot2
+                type: BUILTIN
+                impl: LightRush
+              - id: bot3
+                type: BUILTIN
+                impl: WorkerRush
             repeats: 10
             maxTicks: 5000
             seedPolicy: DETERMINISTIC
@@ -76,7 +82,10 @@ class SerializationTest {
             List.of("map1", "map2"),
             "units_v1",
             List.of("faction1", "faction2"),
-            List.of("bot1", "bot2"),
+            List.of(
+                new BotSpec("bot1", BotType.BUILTIN, "RandomBiased", null, null),
+                new BotSpec("bot2", BotType.BUILTIN, "LightRush", null, null)
+            ),
             5,
             3000,
             SeedPolicy.FIXED,
@@ -118,12 +127,19 @@ class SerializationTest {
 
     @Test
     void testFactionSpecSerialization() throws Exception {
+        // Создаем модификаторы юнитов для теста
+        UnitModifier workerMod = new UnitModifier(
+            "Worker", 0.8, 1.2, 1.1, 1.3, 1.0, 1.5, 1
+        );
+        
         FactionSpec spec = new FactionSpec(
             "humans",
             Map.of("gold", 1000, "wood", 500),
             List.of("townhall", "worker", "worker"),
             java.util.Set.of("townhall", "worker", "soldier", "archer"),
-            Map.of("health", 1.0, "damage", 1.2)
+            Map.of("health", 1.0, "damage", 1.2),
+            null,  // customUnits
+            List.of(workerMod)  // unitModifiers
         );
 
         String json = jsonMapper.writeValueAsString(spec);
@@ -227,7 +243,13 @@ class SerializationTest {
             maps: [map1]
             unitSetId: units
             factions: [f1, f2]
-            bots: [b1, b2]
+            bots:
+              - id: b1
+                type: BUILTIN
+                impl: RandomBiased
+              - id: b2
+                type: BUILTIN
+                impl: LightRush
             repeats: 3
             maxTicks: 1000
             """;
@@ -254,21 +276,29 @@ class SerializationTest {
         // Пустой engineId
         assertThrows(IllegalArgumentException.class, () ->
             new ExperimentSpec("", List.of("map1"), "units", 
-                             List.of("f1"), List.of("b1", "b2"), 
+                             List.of("f1"), List.of(
+                                 new BotSpec("b1", BotType.BUILTIN, "RandomBiased", null, null),
+                                 new BotSpec("b2", BotType.BUILTIN, "LightRush", null, null)
+                             ), 
                              1, 1000, null, null, null)
         );
 
         // Отрицательный repeats
         assertThrows(IllegalArgumentException.class, () ->
             new ExperimentSpec("engine", List.of("map1"), "units", 
-                             List.of("f1"), List.of("b1", "b2"), 
+                             List.of("f1"), List.of(
+                                 new BotSpec("b1", BotType.BUILTIN, "RandomBiased", null, null),
+                                 new BotSpec("b2", BotType.BUILTIN, "LightRush", null, null)
+                             ), 
                              -1, 1000, null, null, null)
         );
 
         // Недостаточно ботов
         assertThrows(IllegalArgumentException.class, () ->
             new ExperimentSpec("engine", List.of("map1"), "units", 
-                             List.of("f1"), List.of("b1"), 
+                             List.of("f1"), List.of(
+                                 new BotSpec("b1", BotType.BUILTIN, "RandomBiased", null, null)
+                             ), 
                              1, 1000, null, null, null)
         );
 

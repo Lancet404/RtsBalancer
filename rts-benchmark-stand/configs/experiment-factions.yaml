@@ -1,0 +1,42 @@
+# Эксперимент с фракциями
+
+engineId: "microrts"
+
+maps:
+  - bases8x8
+  - EightBasesWorkers16x12
+
+unitSetId: "default"
+
+# Три фракции с уникальными юнитами
+factions:
+  - rush
+  - macro
+  - turtle
+
+bots:
+  - id: random-biased
+    type: BUILTIN
+    impl: RandomBiased
+    limits:
+      thinkTimeMs: 30
+      apmLimit: 12
+  - id: light-rush
+    type: BUILTIN
+    impl: LightRush
+    limits:
+      thinkTimeMs: 30
+      apmLimit: 12
+
+repeats: 5
+maxTicks: 3000
+
+seedPolicy: DETERMINISTIC
+
+parallelism: 4
+
+logging:
+  verbose: false
+  saveReplays: false
+  saveTraces: false
+

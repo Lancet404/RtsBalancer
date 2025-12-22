@@ -62,7 +62,7 @@ public class RunCommand implements Callable<Integer> {
             ExperimentSpec spec = loadExperimentSpec(configFile);
             System.out.println("Загружена спецификация:");
             System.out.println("  - Engine: " + spec.getEngineId());
-            System.out.println("  - Bots: " + spec.getBots());
+            System.out.println("  - Bots: " + spec.getBotIds());
             System.out.println("  - Maps: " + spec.getMaps());
             System.out.println("  - Repeats: " + spec.getRepeats());
             
@@ -87,6 +87,10 @@ public class RunCommand implements Callable<Integer> {
             
             // 5. Запускаем эксперимент
             GameEngine engine = createEngine(spec.getEngineId());
+            // Прокидываем BotSpec в microRTS движок (чтобы BotFactory работал по BotSpec.impl + лимитам)
+            if (engine instanceof com.mycompany.rtsstand.engine.microrts.MicroRtsEngine microRtsEngine) {
+                microRtsEngine.setBotSpecs(spec.getBots());
+            }
             BatchRunner runner = new BatchRunner(engine, spec.getParallelism());
             
             System.out.println("\nЗапуск эксперимента...");
@@ -282,7 +286,7 @@ public class RunCommand implements Callable<Integer> {
         
         Map<String, Object> summary = new LinkedHashMap<>();
         summary.put("totalMatches", result.getMatches().size());
-        summary.put("bots", spec.getBots());
+        summary.put("bots", spec.getBotIds());
         
         // Winrate matrix
         summary.put("winrates", convertWinrateMatrix(metrics.getWinrates()));

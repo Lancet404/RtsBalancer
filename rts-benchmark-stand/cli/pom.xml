@@ -61,6 +61,27 @@
             <artifactId>logback-classic</artifactId>
         </dependency>
 
+        <!-- microRTS dependencies (для shade plugin) -->
+        <dependency>
+            <groupId>org.jdom</groupId>
+            <artifactId>jdom</artifactId>
+            <scope>system</scope>
+            <systemPath>${project.basedir}/../microrts-engine/lib/jdom.jar</systemPath>
+        </dependency>
+        <dependency>
+            <groupId>com.eclipsesource.minimal-json</groupId>
+            <artifactId>minimal-json</artifactId>
+            <scope>system</scope>
+            <systemPath>${project.basedir}/../microrts-engine/lib/minimal-json-0.9.4.jar</systemPath>
+        </dependency>
+        <dependency>
+            <groupId>nz.ac.waikato.cms.weka</groupId>
+            <artifactId>weka-stable</artifactId>
+            <version>3.8.0</version>
+            <scope>system</scope>
+            <systemPath>${project.basedir}/../microrts-engine/lib/weka.jar</systemPath>
+        </dependency>
+
         <dependency>
             <groupId>org.junit.jupiter</groupId>
             <artifactId>junit-jupiter</artifactId>
@@ -86,6 +107,12 @@
                                     <mainClass>com.mycompany.rtsstand.cli.Main</mainClass>
                                 </transformer>
                             </transformers>
+                            <!-- Включаем system dependencies -->
+                            <artifactSet>
+                                <includes>
+                                    <include>*:*</include>
+                                </includes>
+                            </artifactSet>
                             <filters>
                                 <filter>
                                     <artifact>*:*</artifact>

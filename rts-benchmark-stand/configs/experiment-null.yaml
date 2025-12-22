@@ -7,9 +7,18 @@ factions:
   - faction-a
   - faction-b
 bots:
-  - bot-random
-  - bot-passive
-  - bot-aggressive
+  - id: random-biased
+    type: BUILTIN
+    impl: RandomBiased
+  - id: passive
+    type: BUILTIN
+    impl: RandomBiased
+    limits:
+      thinkTimeMs: 5
+      apmLimit: 1
+  - id: aggressive
+    type: BUILTIN
+    impl: LightRush
 repeats: 10
 maxTicks: 1000
 seedPolicy: DETERMINISTIC

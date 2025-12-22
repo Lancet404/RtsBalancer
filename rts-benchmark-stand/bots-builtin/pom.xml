@@ -26,6 +26,12 @@
             <artifactId>stand-core</artifactId>
         </dependency>
 
+        <!-- microRTS AI implementations -->
+        <dependency>
+            <groupId>com.mycompany.rtsstand</groupId>
+            <artifactId>microrts-engine</artifactId>
+        </dependency>
+
         <dependency>
             <groupId>org.slf4j</groupId>
             <artifactId>slf4j-api</artifactId>

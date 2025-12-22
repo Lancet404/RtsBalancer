@@ -75,10 +75,11 @@ public class BatchRunner {
         // Для каждой карты
         for (String map : spec.getMaps()) {
             // Для каждой пары ботов (round-robin)
-            for (int i = 0; i < spec.getBots().size(); i++) {
-                for (int j = i + 1; j < spec.getBots().size(); j++) {
-                    String botA = spec.getBots().get(i);
-                    String botB = spec.getBots().get(j);
+            List<String> botIds = spec.getBotIds();
+            for (int i = 0; i < botIds.size(); i++) {
+                for (int j = i + 1; j < botIds.size(); j++) {
+                    String botA = botIds.get(i);
+                    String botB = botIds.get(j);
                     
                     // Повторяем матч N раз
                     for (int repeat = 0; repeat < spec.getRepeats(); repeat++) {

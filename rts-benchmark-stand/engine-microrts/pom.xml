@@ -27,28 +27,53 @@
         </dependency>
 
         <dependency>
+            <groupId>com.mycompany.rtsstand</groupId>
+            <artifactId>assets</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>com.mycompany.rtsstand</groupId>
+            <artifactId>bots-builtin</artifactId>
+        </dependency>
+
+        <dependency>
             <groupId>org.slf4j</groupId>
             <artifactId>slf4j-api</artifactId>
         </dependency>
 
-        <!-- microRTS dependency -->
-        <!-- NOTE: Install microRTS locally first (see MICRORTS_SETUP.md) -->
-        <!-- Закомментировано для работы без microRTS (fallback режим) -->
-        <!--
+        <!-- microRTS engine as Maven module -->
         <dependency>
-            <groupId>com.github.santiontanon</groupId>
-            <artifactId>microrts</artifactId>
-            <version>1.0.0</version>
-            <scope>system</scope>
-            <systemPath>${project.basedir}/../third_party/microrts/build/libs/microrts.jar</systemPath>
-            <optional>true</optional>
+            <groupId>com.mycompany.rtsstand</groupId>
+            <artifactId>microrts-engine</artifactId>
         </dependency>
-        -->
 
         <dependency>
             <groupId>org.junit.jupiter</groupId>
             <artifactId>junit-jupiter</artifactId>
             <scope>test</scope>
+        </dependency>
+        
+        <!-- System dependencies for microRTS (needed for tests) -->
+        <dependency>
+            <groupId>jdom</groupId>
+            <artifactId>jdom</artifactId>
+            <version>1.0</version>
+            <scope>system</scope>
+            <systemPath>${project.basedir}/../microrts-engine/lib/jdom.jar</systemPath>
+        </dependency>
+        <dependency>
+            <groupId>com.eclipsesource.minimal-json</groupId>
+            <artifactId>minimal-json</artifactId>
+            <version>0.9.4</version>
+            <scope>system</scope>
+            <systemPath>${project.basedir}/../microrts-engine/lib/minimal-json-0.9.4.jar</systemPath>
+        </dependency>
+        <dependency>
+            <groupId>nz.ac.waikato.cms.weka</groupId>
+            <artifactId>weka-stable</artifactId>
+            <version>3.8.0</version>
+            <scope>system</scope>
+            <systemPath>${project.basedir}/../microrts-engine/lib/weka.jar</systemPath>
         </dependency>
     </dependencies>
 </project>

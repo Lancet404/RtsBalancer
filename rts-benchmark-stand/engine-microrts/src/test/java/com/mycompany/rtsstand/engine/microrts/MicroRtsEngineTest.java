@@ -25,17 +25,21 @@ class MicroRtsEngineTest {
     @Test
     void testFallbackMatch() throws Exception {
         MicroRtsEngine engine = new MicroRtsEngine();
+        engine.setBotSpecs(java.util.List.of(
+                new BotSpec("RandomBiased", BotType.BUILTIN, "RandomBiased", null, new BotSpec.BotLimits(10, 10)),
+                new BotSpec("LightRush", BotType.BUILTIN, "LightRush", null, new BotSpec.BotLimits(10, 10))
+        ));
         
         MatchSpec spec = new MatchSpec(
                 "test-match",
-                "basesWorkers8x8",
+                "bases8x8",
                 "default",
-                "default",
-                "default",
-                "bot-random",
-                "bot-rush",
+                "rush",
+                "rush",
+                "RandomBiased",
+                "LightRush",
                 12345L,
-                Collections.emptyMap()
+                java.util.Map.of("maxTicks", 300)
         );
         
         DummyBotController botA = new DummyBotController();
@@ -46,7 +50,7 @@ class MicroRtsEngineTest {
         assertNotNull(result);
         assertEquals("test-match", result.getMatchId());
         assertNotNull(result.getWinner());
-        assertTrue(result.getTicks() >= 100);
+        assertTrue(result.getTicks() > 0);
         assertTrue(result.getTicks() <= 300);
         assertNotNull(result.getEndReason());
         assertNotNull(result.getStats());
@@ -56,17 +60,21 @@ class MicroRtsEngineTest {
     @Test
     void testDeterminism() throws Exception {
         MicroRtsEngine engine = new MicroRtsEngine();
+        engine.setBotSpecs(java.util.List.of(
+                new BotSpec("WorkerRush", BotType.BUILTIN, "WorkerRush", null, new BotSpec.BotLimits(10, 10)),
+                new BotSpec("LightRush", BotType.BUILTIN, "LightRush", null, new BotSpec.BotLimits(10, 10))
+        ));
         
         MatchSpec spec = new MatchSpec(
                 "test-determinism",
-                "basesWorkers8x8",
+                "bases8x8",
                 "default",
-                "default",
-                "default",
-                "bot-random",
-                "bot-rush",
+                "rush",
+                "rush",
+                "WorkerRush",
+                "LightRush",
                 99999L,  // фиксированный seed
-                Collections.emptyMap()
+                java.util.Map.of("maxTicks", 500)
         );
         
         DummyBotController botA1 = new DummyBotController();
@@ -87,19 +95,23 @@ class MicroRtsEngineTest {
     @Test
     void testMultipleMatches() throws Exception {
         MicroRtsEngine engine = new MicroRtsEngine();
+        engine.setBotSpecs(java.util.List.of(
+                new BotSpec("WorkerRush", BotType.BUILTIN, "WorkerRush", null, new BotSpec.BotLimits(10, 10)),
+                new BotSpec("LightRush", BotType.BUILTIN, "LightRush", null, new BotSpec.BotLimits(10, 10))
+        ));
         
         // Запускаем 20 матчей для проверки стабильности
         for (int i = 0; i < 20; i++) {
             MatchSpec spec = new MatchSpec(
                     "test-match-" + i,
-                    "basesWorkers8x8",
+                    "bases8x8",
                     "default",
-                    "default",
-                    "default",
-                    "bot-random",
-                    "bot-rush",
+                    "rush",
+                    "rush",
+                    "WorkerRush",
+                    "LightRush",
                     12345L + i,
-                    Collections.emptyMap()
+                    java.util.Map.of("maxTicks", 500)
             );
             
             DummyBotController botA = new DummyBotController();
@@ -116,29 +128,33 @@ class MicroRtsEngineTest {
     @Test
     void testDifferentSeeds() throws Exception {
         MicroRtsEngine engine = new MicroRtsEngine();
+        engine.setBotSpecs(java.util.List.of(
+                new BotSpec("WorkerRush", BotType.BUILTIN, "WorkerRush", null, new BotSpec.BotLimits(10, 10)),
+                new BotSpec("LightRush", BotType.BUILTIN, "LightRush", null, new BotSpec.BotLimits(10, 10))
+        ));
         
         MatchSpec spec1 = new MatchSpec(
                 "test-seed-1",
-                "basesWorkers8x8",
+                "bases8x8",
                 "default",
-                "default",
-                "default",
-                "bot-random",
-                "bot-rush",
+                "rush",
+                "rush",
+                "WorkerRush",
+                "LightRush",
                 11111L,
-                Collections.emptyMap()
+                java.util.Map.of("maxTicks", 500)
         );
         
         MatchSpec spec2 = new MatchSpec(
                 "test-seed-2",
-                "basesWorkers8x8",
+                "bases8x8",
                 "default",
-                "default",
-                "default",
-                "bot-random",
-                "bot-rush",
+                "rush",
+                "rush",
+                "WorkerRush",
+                "LightRush",
                 22222L,
-                Collections.emptyMap()
+                java.util.Map.of("maxTicks", 500)
         );
         
         DummyBotController botA1 = new DummyBotController();
@@ -158,17 +174,21 @@ class MicroRtsEngineTest {
     @Test
     void testStatsPresent() throws Exception {
         MicroRtsEngine engine = new MicroRtsEngine();
+        engine.setBotSpecs(java.util.List.of(
+                new BotSpec("WorkerRush", BotType.BUILTIN, "WorkerRush", null, new BotSpec.BotLimits(10, 10)),
+                new BotSpec("LightRush", BotType.BUILTIN, "LightRush", null, new BotSpec.BotLimits(10, 10))
+        ));
         
         MatchSpec spec = new MatchSpec(
                 "test-stats",
-                "basesWorkers8x8",
+                "bases8x8",
                 "default",
-                "default",
-                "default",
-                "bot-random",
-                "bot-rush",
+                "rush",
+                "rush",
+                "WorkerRush",
+                "LightRush",
                 12345L,
-                Collections.emptyMap()
+                java.util.Map.of("maxTicks", 500)
         );
         
         DummyBotController botA = new DummyBotController();

@@ -1,0 +1,63 @@
+engineId: microrts
+maps:
+  - bases8x8
+unitSetId: default
+factions:
+  - rush
+
+bots:
+  - id: RandomBiased
+    type: BUILTIN
+    impl: RandomBiased
+    limits:
+      thinkTimeMs: 15
+      apmLimit: 6
+
+  - id: WorkerRush
+    type: BUILTIN
+    impl: WorkerRush
+    limits:
+      thinkTimeMs: 15
+      apmLimit: 6
+
+  - id: LightRush
+    type: BUILTIN
+    impl: LightRush
+    limits:
+      thinkTimeMs: 15
+      apmLimit: 6
+
+  - id: TurtleDefense
+    type: BUILTIN
+    impl: TurtleDefense
+    limits:
+      thinkTimeMs: 15
+      apmLimit: 6
+
+  - id: GreedyMacro
+    type: BUILTIN
+    impl: GreedyMacro
+    limits:
+      thinkTimeMs: 15
+      apmLimit: 6
+
+  - id: SimpleMCTS
+    type: BUILTIN
+    impl: SimpleMCTS
+    # Занижаем лимиты, чтобы увидеть что лимиты реально срабатывают:
+    limits:
+      thinkTimeMs: 5
+      apmLimit: 2
+    params:
+      apmWindowTicks: 1
+
+repeats: 2
+maxTicks: 1500
+seedPolicy: DETERMINISTIC
+parallelism: 4
+logging:
+  verbose: false
+  saveReplays: false
+  saveTraces: false
+
+

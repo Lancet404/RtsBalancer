@@ -1,6 +1,8 @@
 package com.mycompany.rtsstand.runner;
 
 import com.mycompany.rtsstand.core.ExperimentSpec;
+import com.mycompany.rtsstand.core.BotSpec;
+import com.mycompany.rtsstand.core.BotType;
 import com.mycompany.rtsstand.core.SeedPolicy;
 import com.mycompany.rtsstand.engine.NullEngine;
 import org.junit.jupiter.api.Test;
@@ -31,7 +33,10 @@ class BatchRunnerTest {
             List.of("map1"),
             "units",
             List.of("faction1"),
-            List.of("bot1", "bot2"),
+            List.of(
+                new BotSpec("bot1", BotType.BUILTIN, "bot1", null, null),
+                new BotSpec("bot2", BotType.BUILTIN, "bot2", null, null)
+            ),
             2,  // 2 повтора
             100,
             SeedPolicy.DETERMINISTIC,
@@ -57,7 +62,11 @@ class BatchRunnerTest {
             List.of("map1"),
             "units",
             List.of("faction1"),
-            List.of("bot1", "bot2", "bot3"),
+            List.of(
+                new BotSpec("bot1", BotType.BUILTIN, "bot1", null, null),
+                new BotSpec("bot2", BotType.BUILTIN, "bot2", null, null),
+                new BotSpec("bot3", BotType.BUILTIN, "bot3", null, null)
+            ),
             1,  // 1 повтор
             100,
             SeedPolicy.DETERMINISTIC,

@@ -1,0 +1,62 @@
+# Фракция Macro - экономика и мощные юниты, медленное производство
+id: macro
+startResources:
+  gold: 10
+startingEntities:
+  - Base
+  - Worker
+  - Worker
+allowedEntities:
+  - Base
+  - Worker
+  - Barracks
+  - Heavy
+  - Ranged
+
+# Модификаторы базовых типов microRTS
+unitModifiers:
+  # Worker - эффективный сборщик
+  - baseType: Worker
+    costMultiplier: 1.2      # дороже
+    hpMultiplier: 1.3        # крепче
+    speedMultiplier: 0.9     # медленнее
+    damageMultiplier: 1.1
+    harvestMultiplier: 1.8   # очень эффективный сбор
+    sightRadiusBonus: 1
+  
+  # Base - прочная, медленное производство
+  - baseType: Base
+    costMultiplier: 1.3
+    hpMultiplier: 1.5        # очень прочная
+    speedMultiplier: 0.8     # медленнее производит
+    damageMultiplier: 1.0
+    harvestMultiplier: 1.0
+    sightRadiusBonus: 1
+  
+  # Barracks - медленное производство
+  - baseType: Barracks
+    costMultiplier: 1.2
+    hpMultiplier: 1.3
+    speedMultiplier: 0.8     # медленно производит
+    damageMultiplier: 1.0
+    harvestMultiplier: 1.0
+    sightRadiusBonus: 0
+  
+  # Heavy - мощный танк
+  - baseType: Heavy
+    costMultiplier: 1.3
+    hpMultiplier: 1.6        # очень прочный
+    speedMultiplier: 0.7     # очень медленный
+    damageMultiplier: 1.5    # высокий урон
+    harvestMultiplier: 1.0
+    sightRadiusBonus: 1
+  
+  # Ranged - дальнобойный
+  - baseType: Ranged
+    costMultiplier: 1.2
+    hpMultiplier: 1.2
+    speedMultiplier: 0.9
+    damageMultiplier: 1.4
+    rangeMultiplier: 1.3     # увеличенная дальность
+    harvestMultiplier: 1.0
+    sightRadiusBonus: 2

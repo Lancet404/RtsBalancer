@@ -334,7 +334,14 @@ class RoundRobinSchedulerTest {
                 maps,
                 "unitset-default",
                 factions,
-                bots,
+                bots.stream()
+                        .map(id -> new com.mycompany.rtsstand.core.BotSpec(
+                                id,
+                                com.mycompany.rtsstand.core.BotType.BUILTIN,
+                                id,
+                                null,
+                                null))
+                        .toList(),
                 repeats,
                 5000,
                 seedPolicy,

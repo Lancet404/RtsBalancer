@@ -1,0 +1,61 @@
+# Фракция Rush - быстрая атака, слабые юниты, быстрое производство
+id: rush
+startResources:
+  gold: 5
+startingEntities:
+  - Base
+  - Worker
+allowedEntities:
+  - Base
+  - Worker
+  - Barracks
+  - Light
+  - Ranged
+
+# Модификаторы базовых типов microRTS
+unitModifiers:
+  # Worker - быстрый, слабый
+  - baseType: Worker
+    costMultiplier: 0.8      # дешевле
+    hpMultiplier: 0.7        # слабее
+    speedMultiplier: 1.5     # быстрее
+    damageMultiplier: 0.9
+    harvestMultiplier: 1.2   # быстрее собирает
+    sightRadiusBonus: 0
+  
+  # Base - быстрое производство
+  - baseType: Base
+    costMultiplier: 0.9
+    hpMultiplier: 0.8        # слабее
+    speedMultiplier: 1.3     # быстрее производит
+    damageMultiplier: 1.0
+    harvestMultiplier: 1.0
+    sightRadiusBonus: 0
+  
+  # Barracks - очень быстрое производство
+  - baseType: Barracks
+    costMultiplier: 0.7
+    hpMultiplier: 0.7
+    speedMultiplier: 1.5     # очень быстро производит
+    damageMultiplier: 1.0
+    harvestMultiplier: 1.0
+    sightRadiusBonus: 0
+  
+  # Light - быстрый разведчик
+  - baseType: Light
+    costMultiplier: 0.7
+    hpMultiplier: 0.6        # очень слабый
+    speedMultiplier: 1.8     # очень быстрый
+    damageMultiplier: 0.8
+    harvestMultiplier: 1.0
+    sightRadiusBonus: 2      # лучше видит
+  
+  # Ranged - быстрый атакующий
+  - baseType: Ranged
+    costMultiplier: 0.8
+    hpMultiplier: 0.7
+    speedMultiplier: 1.4
+    damageMultiplier: 0.9
+    rangeMultiplier: 1.0
+    harvestMultiplier: 1.0
+    sightRadiusBonus: 1

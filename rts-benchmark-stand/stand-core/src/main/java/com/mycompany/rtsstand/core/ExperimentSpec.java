@@ -13,7 +13,7 @@ public class ExperimentSpec {
     private final List<String> maps;
     private final String unitSetId;
     private final List<String> factions;
-    private final List<String> bots;
+    private final List<BotSpec> bots;
     private final int repeats;
     private final int maxTicks;
     private final SeedPolicy seedPolicy;
@@ -26,7 +26,7 @@ public class ExperimentSpec {
             @JsonProperty(value = "maps", required = true) List<String> maps,
             @JsonProperty(value = "unitSetId", required = true) String unitSetId,
             @JsonProperty(value = "factions", required = true) List<String> factions,
-            @JsonProperty(value = "bots", required = true) List<String> bots,
+            @JsonProperty(value = "bots", required = true) List<BotSpec> bots,
             @JsonProperty(value = "repeats", required = true) int repeats,
             @JsonProperty(value = "maxTicks", required = true) int maxTicks,
             @JsonProperty("seedPolicy") SeedPolicy seedPolicy,
@@ -72,9 +72,12 @@ public class ExperimentSpec {
             throw new IllegalArgumentException("parallelism должен быть положительным");
         }
         
-        // Проверка уникальности
-        if (bots.size() != new HashSet<>(bots).size()) {
-            throw new IllegalArgumentException("bots содержит дубликаты");
+        // Проверка уникальности id
+        Set<String> ids = new HashSet<>();
+        for (BotSpec bot : bots) {
+            if (!ids.add(bot.getId())) {
+                throw new IllegalArgumentException("bots содержит дубликаты id: " + bot.getId());
+            }
         }
     }
 
@@ -94,8 +97,19 @@ public class ExperimentSpec {
         return factions;
     }
 
-    public List<String> getBots() {
+    public List<BotSpec> getBots() {
         return bots;
+    }
+
+    /**
+     * Утилита: список идентификаторов ботов (id).
+     */
+    public List<String> getBotIds() {
+        List<String> ids = new ArrayList<>(bots.size());
+        for (BotSpec bot : bots) {
+            ids.add(bot.getId());
+        }
+        return ids;
     }
 
     public int getRepeats() {

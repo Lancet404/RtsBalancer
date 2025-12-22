@@ -1,6 +1,8 @@
 package com.mycompany.rtsstand.core.util;
 
 import com.mycompany.rtsstand.core.ExperimentSpec;
+import com.mycompany.rtsstand.core.BotSpec;
+import com.mycompany.rtsstand.core.BotType;
 import com.mycompany.rtsstand.core.RunFingerprint;
 import com.mycompany.rtsstand.core.SeedPolicy;
 import org.junit.jupiter.api.BeforeEach;
@@ -164,7 +166,10 @@ class FingerprintComputerTest {
             List.of("map1", "map2"),
             "units",
             List.of("f1", "f2"),
-            List.of("bot1", "bot2"),
+            List.of(
+                new BotSpec("bot1", BotType.BUILTIN, "RandomBiased", null, null),
+                new BotSpec("bot2", BotType.BUILTIN, "LightRush", null, null)
+            ),
             5, 1000, SeedPolicy.DETERMINISTIC, 1, null
         );
 
@@ -173,7 +178,10 @@ class FingerprintComputerTest {
             List.of("map2", "map1"), // Другой порядок
             "units",
             List.of("f1", "f2"),
-            List.of("bot1", "bot2"),
+            List.of(
+                new BotSpec("bot1", BotType.BUILTIN, "RandomBiased", null, null),
+                new BotSpec("bot2", BotType.BUILTIN, "LightRush", null, null)
+            ),
             5, 1000, SeedPolicy.DETERMINISTIC, 1, null
         );
 
@@ -193,7 +201,13 @@ class FingerprintComputerTest {
             List.of("8x8_basesWorkers2", "16x16_mixed", "24x24_obstacle"),
             "standard_v3",
             List.of("terran", "protoss", "zerg"),
-            List.of("RandomBot", "WorkerRush", "LightRush", "HeavyRush", "RangedRush"),
+            List.of(
+                new BotSpec("RandomBot", BotType.BUILTIN, "RandomBiased", null, null),
+                new BotSpec("WorkerRush", BotType.BUILTIN, "WorkerRush", null, null),
+                new BotSpec("LightRush", BotType.BUILTIN, "LightRush", null, null),
+                new BotSpec("HeavyRush", BotType.BUILTIN, "HeavyRush", null, null),
+                new BotSpec("RangedRush", BotType.BUILTIN, "RangedRush", null, null)
+            ),
             20,
             10000,
             SeedPolicy.DETERMINISTIC,
@@ -216,7 +230,11 @@ class FingerprintComputerTest {
             List.of("map1", "map2"),
             "standardUnits",
             List.of("faction1", "faction2"),
-            List.of("bot1", "bot2", "bot3"),
+            List.of(
+                new BotSpec("bot1", BotType.BUILTIN, "RandomBiased", null, null),
+                new BotSpec("bot2", BotType.BUILTIN, "LightRush", null, null),
+                new BotSpec("bot3", BotType.BUILTIN, "WorkerRush", null, null)
+            ),
             10,
             5000,
             SeedPolicy.DETERMINISTIC,
