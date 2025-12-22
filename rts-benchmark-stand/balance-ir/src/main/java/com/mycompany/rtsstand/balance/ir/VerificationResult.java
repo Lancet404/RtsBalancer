@@ -8,7 +8,8 @@ import java.util.Map;
  */
 public record VerificationResult(
         boolean ok,
-        List<Violation> violations,
+        String backend,
+        List<Violation> failedProperties,
         Map<String, Double> metrics
 ) {
 }

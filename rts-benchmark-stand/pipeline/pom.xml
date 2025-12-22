@@ -30,6 +30,10 @@
         </dependency>
         <dependency>
             <groupId>com.mycompany.rtsstand</groupId>
+            <artifactId>verifier-static</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.mycompany.rtsstand</groupId>
             <artifactId>optimizer</artifactId>
         </dependency>
 

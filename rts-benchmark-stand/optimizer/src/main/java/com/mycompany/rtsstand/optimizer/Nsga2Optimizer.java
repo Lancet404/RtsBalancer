@@ -30,7 +30,7 @@ public final class Nsga2Optimizer {
             archive.add(new ParetoEntry(
                     p,
                     objectives,
-                    new VerificationResult(true, List.of(), Map.of()),
+                    new VerificationResult(true, "optimizer-stub", List.of(), Map.of()),
                     Map.of("source", "nsga2-stub")
             ));
         }

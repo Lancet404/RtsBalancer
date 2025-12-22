@@ -60,6 +60,7 @@ class BalanceIrJsonTest {
 
         var result = new VerificationResult(
                 false,
+                "static",
                 List.of(new Violation("inv-1", "x должен быть <= 0.9")),
                 Map.of("checked", 1.0)
         );
@@ -74,7 +75,7 @@ class BalanceIrJsonTest {
         var entry = new ParetoEntry(
                 new ParameterVector(Map.of("p", 1.0)),
                 objectives,
-                new VerificationResult(true, List.of(), Map.of()),
+                new VerificationResult(true, "stub", List.of(), Map.of()),
                 Map.of("seed", "42")
         );
 
