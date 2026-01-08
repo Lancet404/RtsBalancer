@@ -40,3 +40,5 @@ Thumbs.db
 *.rar
 
 /runs/
+/logs/
+/APPLICATION_PROPERTIES.md

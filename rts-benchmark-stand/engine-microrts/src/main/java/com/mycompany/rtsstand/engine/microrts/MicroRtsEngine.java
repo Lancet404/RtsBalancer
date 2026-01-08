@@ -98,6 +98,13 @@ public class MicroRtsEngine implements GameEngine {
             String key = entry.getKey();
             double value = entry.getValue();
             
+            // Пропускаем глобальные параметры игры (не привязанные к юнитам)
+            if (key.equals("max_cycles") || key.equals("maxCycles")) {
+                // TODO: В будущем можно сохранять эти параметры для использования при создании игры
+                log.debug("Пропущен глобальный параметр игры: {} = {}", key, value);
+                continue;
+            }
+            
             // Разбираем ключ: "unitName_propertyName"
             int lastUnderscore = key.lastIndexOf('_');
             if (lastUnderscore == -1) {
@@ -143,6 +150,11 @@ public class MicroRtsEngine implements GameEngine {
                 return true;
             case "hp":
                 unitType.hp = intValue;
+                return true;
+            case "damage":
+                // Для упрощения: damage устанавливает и minDamage и maxDamage
+                unitType.minDamage = intValue;
+                unitType.maxDamage = intValue;
                 return true;
             case "minDamage":
                 unitType.minDamage = intValue;

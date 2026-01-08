@@ -35,14 +35,13 @@ public class RunCommand implements Callable<Integer> {
     
     @Option(
         names = {"--config", "-c"},
-        description = "Путь к конфигурационному файлу (YAML)",
-        required = true
+        description = "Путь к конфигурационному файлу YAML (по умолчанию: configs/experiment-microrts.yaml)"
     )
     private Path configFile;
     
     @Option(
         names = {"--out", "-o"},
-        description = "Директория для сохранения результатов"
+        description = "Директория для сохранения результатов (по умолчанию: runs)"
     )
     private Path outDir;
     
@@ -55,11 +54,18 @@ public class RunCommand implements Callable<Integer> {
     @Override
     public Integer call() {
         try {
+            // Загружаем application.properties
+            AppConfig.load();
+            
+            // Используем дефолтные значения, если не заданы
+            Path config = configFile != null ? configFile : AppConfig.getDefaultRunConfig();
+            Path output = outDir != null ? outDir : AppConfig.getOutputDir();
+            
             System.out.println("=== RTS Benchmark Stand ===");
-            System.out.println("Конфигурация: " + configFile);
+            System.out.println("Конфигурация: " + config);
             
             // 1. Загружаем спецификацию
-            ExperimentSpec spec = loadExperimentSpec(configFile);
+            ExperimentSpec spec = loadExperimentSpec(config);
             System.out.println("Загружена спецификация:");
             System.out.println("  - Engine: " + spec.getEngineId());
             System.out.println("  - Bots: " + spec.getBotIds());
@@ -76,7 +82,7 @@ public class RunCommand implements Callable<Integer> {
             System.out.println("Fingerprint: " + fingerprint.getHash().substring(0, 12) + "...");
             
             // 3. Создаем выходную директорию
-            Path runDir = createRunDirectory(outDir, fingerprint);
+            Path runDir = createRunDirectory(output, fingerprint);
             System.out.println("Результаты будут сохранены в: " + runDir);
             
             // 4. Генерируем матчи с помощью RoundRobinScheduler

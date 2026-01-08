@@ -1,13 +1,161 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <configuration>
-    <appender name="STDOUT" class="ch.qos.logback.core.ConsoleAppender">
+    <!-- Переменная для директории логов (устанавливается через System Property) -->
+    <property name="LOG_DIR" value="${LOG_DIR:-logs}"/>
+    
+    <!-- Консольный аппендер - только WARN и ERROR -->
+    <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+        <filter class="ch.qos.logback.classic.filter.ThresholdFilter">
+            <level>WARN</level>
+        </filter>
         <encoder>
             <pattern>%d{HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n</pattern>
         </encoder>
     </appender>
-
+    
+    <!-- Общий файл логов -->
+    <appender name="FILE_ALL" class="ch.qos.logback.core.rolling.RollingFileAppender">
+        <file>${LOG_DIR}/all.log</file>
+        <rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
+            <fileNamePattern>${LOG_DIR}/all.%d{yyyy-MM-dd}.log</fileNamePattern>
+            <maxHistory>7</maxHistory>
+        </rollingPolicy>
+        <encoder>
+            <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{50} - %msg%n</pattern>
+        </encoder>
+    </appender>
+    
+    <!-- Логи оптимизатора -->
+    <appender name="FILE_OPTIMIZER" class="ch.qos.logback.core.rolling.RollingFileAppender">
+        <file>${LOG_DIR}/optimizer.log</file>
+        <rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
+            <fileNamePattern>${LOG_DIR}/optimizer.%d{yyyy-MM-dd}.log</fileNamePattern>
+            <maxHistory>7</maxHistory>
+        </rollingPolicy>
+        <encoder>
+            <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{50} - %msg%n</pattern>
+        </encoder>
+    </appender>
+    
+    <!-- Логи пайплайна -->
+    <appender name="FILE_PIPELINE" class="ch.qos.logback.core.rolling.RollingFileAppender">
+        <file>${LOG_DIR}/pipeline.log</file>
+        <rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
+            <fileNamePattern>${LOG_DIR}/pipeline.%d{yyyy-MM-dd}.log</fileNamePattern>
+            <maxHistory>7</maxHistory>
+        </rollingPolicy>
+        <encoder>
+            <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{50} - %msg%n</pattern>
+        </encoder>
+    </appender>
+    
+    <!-- Логи верификатора -->
+    <appender name="FILE_VERIFIER" class="ch.qos.logback.core.rolling.RollingFileAppender">
+        <file>${LOG_DIR}/verifier.log</file>
+        <rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
+            <fileNamePattern>${LOG_DIR}/verifier.%d{yyyy-MM-dd}.log</fileNamePattern>
+            <maxHistory>7</maxHistory>
+        </rollingPolicy>
+        <encoder>
+            <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{50} - %msg%n</pattern>
+        </encoder>
+    </appender>
+    
+    <!-- Логи self-play -->
+    <appender name="FILE_SELFPLAY" class="ch.qos.logback.core.rolling.RollingFileAppender">
+        <file>${LOG_DIR}/selfplay.log</file>
+        <rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
+            <fileNamePattern>${LOG_DIR}/selfplay.%d{yyyy-MM-dd}.log</fileNamePattern>
+            <maxHistory>7</maxHistory>
+        </rollingPolicy>
+        <encoder>
+            <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{50} - %msg%n</pattern>
+        </encoder>
+    </appender>
+    
+    <!-- Логи раннера -->
+    <appender name="FILE_RUNNER" class="ch.qos.logback.core.rolling.RollingFileAppender">
+        <file>${LOG_DIR}/runner.log</file>
+        <rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
+            <fileNamePattern>${LOG_DIR}/runner.%d{yyyy-MM-dd}.log</fileNamePattern>
+            <maxHistory>7</maxHistory>
+        </rollingPolicy>
+        <encoder>
+            <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{50} - %msg%n</pattern>
+        </encoder>
+    </appender>
+    
+    <!-- Логи метрик -->
+    <appender name="FILE_METRICS" class="ch.qos.logback.core.rolling.RollingFileAppender">
+        <file>${LOG_DIR}/metrics.log</file>
+        <rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
+            <fileNamePattern>${LOG_DIR}/metrics.%d{yyyy-MM-dd}.log</fileNamePattern>
+            <maxHistory>7</maxHistory>
+        </rollingPolicy>
+        <encoder>
+            <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{50} - %msg%n</pattern>
+        </encoder>
+    </appender>
+    
+    <!-- Логи движка -->
+    <appender name="FILE_ENGINE" class="ch.qos.logback.core.rolling.RollingFileAppender">
+        <file>${LOG_DIR}/engine.log</file>
+        <rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
+            <fileNamePattern>${LOG_DIR}/engine.%d{yyyy-MM-dd}.log</fileNamePattern>
+            <maxHistory>7</maxHistory>
+        </rollingPolicy>
+        <encoder>
+            <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{50} - %msg%n</pattern>
+        </encoder>
+    </appender>
+    
+    <!-- Настройка логгеров по пакетам -->
+    <logger name="com.mycompany.rtsstand.optimizer" level="DEBUG" additivity="false">
+        <appender-ref ref="CONSOLE"/>
+        <appender-ref ref="FILE_OPTIMIZER"/>
+        <appender-ref ref="FILE_ALL"/>
+    </logger>
+    
+    <logger name="com.mycompany.rtsstand.pipeline" level="DEBUG" additivity="false">
+        <appender-ref ref="CONSOLE"/>
+        <appender-ref ref="FILE_PIPELINE"/>
+        <appender-ref ref="FILE_ALL"/>
+    </logger>
+    
+    <logger name="com.mycompany.rtsstand.verifier" level="DEBUG" additivity="false">
+        <appender-ref ref="CONSOLE"/>
+        <appender-ref ref="FILE_VERIFIER"/>
+        <appender-ref ref="FILE_ALL"/>
+    </logger>
+    
+    <logger name="com.mycompany.rtsstand.runner" level="DEBUG" additivity="false">
+        <appender-ref ref="CONSOLE"/>
+        <appender-ref ref="FILE_RUNNER"/>
+        <appender-ref ref="FILE_ALL"/>
+    </logger>
+    
+    <logger name="com.mycompany.rtsstand.metrics" level="DEBUG" additivity="false">
+        <appender-ref ref="CONSOLE"/>
+        <appender-ref ref="FILE_METRICS"/>
+        <appender-ref ref="FILE_ALL"/>
+    </logger>
+    
+    <logger name="com.mycompany.rtsstand.engine" level="DEBUG" additivity="false">
+        <appender-ref ref="CONSOLE"/>
+        <appender-ref ref="FILE_ENGINE"/>
+        <appender-ref ref="FILE_ALL"/>
+    </logger>
+    
+    <!-- Self-play логи (может быть в разных пакетах) -->
+    <logger name="com.mycompany.rtsstand.pipeline.optimize.TournamentSelfPlayEvaluator" level="DEBUG" additivity="false">
+        <appender-ref ref="CONSOLE"/>
+        <appender-ref ref="FILE_SELFPLAY"/>
+        <appender-ref ref="FILE_ALL"/>
+    </logger>
+    
+    <!-- Корневой логгер -->
     <root level="INFO">
-        <appender-ref ref="STDOUT"/>
+        <appender-ref ref="CONSOLE"/>
+        <appender-ref ref="FILE_ALL"/>
     </root>
 </configuration>
-

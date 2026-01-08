@@ -10,9 +10,11 @@ import com.mycompany.rtsstand.dashboard.DashboardGenerator;
 import com.mycompany.rtsstand.extractor.Extractor;
 import com.mycompany.rtsstand.extractor.microrts.MicroRtsExtractor;
 import com.mycompany.rtsstand.extractor.nullengine.NullExtractor;
+import com.mycompany.rtsstand.optimizer.ConsoleProgressTracker;
 import com.mycompany.rtsstand.optimizer.EvaluationCache;
 import com.mycompany.rtsstand.optimizer.Nsga2Config;
 import com.mycompany.rtsstand.optimizer.Nsga2Optimizer;
+import com.mycompany.rtsstand.optimizer.OptimizationProgressListener;
 import com.mycompany.rtsstand.optimizer.ParameterVectorHasher;
 import com.mycompany.rtsstand.verifier.Verifier;
 import com.mycompany.rtsstand.verifier.staticverifier.StaticVerifier;
@@ -110,6 +112,12 @@ public final class PipelineRunner {
 
         Path runDir = resolveRunDir(spec, runId);
         Files.createDirectories(runDir);
+        
+        // Настройка логирования в директорию runs/<runId>/logs
+        Path logsDir = runDir.resolve("logs");
+        Files.createDirectories(logsDir);
+        System.setProperty("LOG_DIR", logsDir.toAbsolutePath().toString());
+        log.info("Логи будут сохранены в: {}", logsDir.toAbsolutePath());
 
         Path cacheDir = spec.optimizer.caching.enabled ? resolveCacheDir(spec, runId) : null;
         PersistentEvaluationCache diskCache = cacheDir != null ? new PersistentEvaluationCache(cacheDir) : null;
@@ -249,9 +257,9 @@ public final class PipelineRunner {
                 log.warn("Ошибка записи кэша selfplay: {}", e.getMessage());
             }
 
-            // прогресс-лог (best fairness + pareto size)
+            // Детальный прогресс-лог в файл (не в консоль)
             double fairness = eval.objectives().values().get(0);
-            log.info("SelfPlay #{}/{}: fairness={} paretoSize={} rejected(static={}, uppaal={})",
+            log.debug("SelfPlay #{}/{}: fairness={} paretoSize={} rejected(static={}, uppaal={})",
                     selfPlayCalls.get(),
                     maxEvaluations,
                     String.format("%.4f", fairness),
@@ -263,6 +271,9 @@ public final class PipelineRunner {
             return eval.objectives();
         };
 
+        // Создаём tracker для отслеживания прогресса в реальном времени
+        OptimizationProgressListener progressTracker = new ConsoleProgressTracker();
+        
         List<ParetoEntry> pareto = optimizer.optimize(
                 schema,
                 nsga2Config,
@@ -270,7 +281,8 @@ public final class PipelineRunner {
                 verifyUppaalFn,
                 selfPlayFn,
                 memCache,
-                runDir
+                runDir,
+                progressTracker
         );
 
         // verifier_report.json

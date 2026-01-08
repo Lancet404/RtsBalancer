@@ -1,27 +1,51 @@
 # RTS Benchmark Stand
 
-Стенд для бенчмаркинга ботов в RTS играх.
+Система автоматической балансировки параметров RTS игр на основе многокритериальной оптимизации.
+
+## Возможности
+
+- **Многокритериальная оптимизация** (NSGA-II): fairness, diversity, APM, duration
+- **Формальная верификация**: статический анализ + UPPAAL model checking
+- **Self-play симуляции** для оценки баланса (round-robin турниры)
+- **Интерактивный dashboard** с визуализацией Парето-фронта
+- **Детерминированная воспроизводимость** всех экспериментов
+- **Параллельное выполнение** матчей и оценки кандидатов
 
 ## Требования
 
 - Java 21 или выше
 - Maven 3.6.3 или выше
+- UPPAAL (опционально, для model checking)
 
 ## Структура проекта
 
 Проект организован как Maven multi-module:
 
+### Ядро системы
 - **stand-core** - основные модели, DTO и идентификаторы
 - **engine-api** - интерфейсы игрового движка
-- **engine-microrts** - адаптер для microRTS (заглушка)
+- **engine-microrts** - адаптер для microRTS
+- **microrts-engine** - встроенный игровой движок microRTS
 - **bots-api** - интерфейсы ботов
-- **bots-builtin** - встроенные простые боты (заглушки)
-- **assets** - загрузка карт, юнитов и фракций (заглушка)
+- **bots-builtin** - встроенные боты (Random, Passive, Aggressive, Defensive)
+- **assets** - загрузка карт, юнитов и фракций
+
+### Оптимизация и верификация
+- **optimizer** - NSGA-II оптимизатор
+- **balance-ir** - промежуточное представление параметров
+- **model-extractor** - извлечение параметров из YAML
+- **verifier-api** - интерфейсы верификаторов
+- **verifier-static** - статическая верификация (HP > 0, cost ≥ 0, etc.)
+- **verifier-uppaal** - model checking через UPPAAL
+
+### Выполнение и отчеты
 - **tournament** - расписание матчей и турниры
-- **runner** - batch runner с поддержкой параллельности
-- **metrics** - подсчет и сбор метрик
-- **reporting** - экспорт отчетов в CSV/JSON/HTML (заглушка)
-- **cli** - точка входа через командную строку
+- **runner** - параллельный запуск матчей
+- **metrics** - сбор метрик (winrate matrix, diversity, APM proxy)
+- **reporting** - экспорт в CSV/JSON
+- **reporting-dashboard** - HTML dashboard с интерактивными графиками
+- **pipeline** - оркестрация optimize pipeline
+- **cli** - командная строка (picocli)
 
 ## Сборка проекта
 
@@ -53,51 +77,53 @@ mvn -q -s .mvn/settings.xml test
 
 > **Примечание**: Флаг `-s .mvn/settings.xml` необходим для использования локальных настроек Maven и обеспечения корректной работы независимо от глобальной конфигурации.
 
-## Запуск приложения
+## Быстрый старт
 
-После сборки можно запустить CLI через Maven:
-
-```bash
-mvn -s .mvn/settings.xml -pl cli exec:java -Dexec.mainClass="com.mycompany.rtsstand.cli.Main" -Dexec.args="--help"
-```
-
-Или напрямую через Java (после выполнения `mvn install`):
+### 1. Сборка проекта
 
 ```bash
-java -cp cli/target/cli-1.0.0-SNAPSHOT.jar:$(find ~/.m2/repository -name "*.jar" | tr '\n' ':') com.mycompany.rtsstand.cli.Main --help
+mvn -s .mvn/settings.xml clean install -DskipTests
 ```
 
-Основные опции:
+### 2. Запуск оптимизации
 
-- `-p, --parallelism <N>` - уровень параллелизма (по умолчанию 4)
-- `-v, --verbose` - подробный вывод
-- `-h, --help` - показать справку
-- `-V, --version` - показать версию
+```bash
+./run-optimize.sh configs/optimize-fast-test.yaml
+```
 
-## Разработка
+Или через Maven:
 
-### Добавление новых зависимостей
+```bash
+mvn -s .mvn/settings.xml -pl cli exec:java \
+  -Dexec.mainClass="com.mycompany.rtsstand.cli.Main" \
+  -Dexec.args="optimize configs/optimize-fast-test.yaml"
+```
 
-Версии зависимостей управляются через `dependencyManagement` в корневом `pom.xml`.
+### 3. Результаты
 
-### Создание нового модуля
+- Логи: `logs/pipeline.log`, `logs/optimizer.log`
+- Результаты: `runs/<timestamp>/`
+- Dashboard: `runs/<timestamp>/dashboard.html` (открыть в браузере)
 
-1. Добавьте `<module>` в корневой `pom.xml`
-2. Создайте директорию модуля
-3. Создайте `pom.xml` модуля с `<parent>` ссылкой
-4. Добавьте в `dependencyManagement` корневого POM при необходимости
+## Доступные конфигурации
 
-## Текущий статус
+- **optimize-fast-test.yaml** - быстрый тест (2 evaluations, ~1 мин)
+- **optimize-fast-diverse.yaml** - средний прогон (20 evaluations, ~15-30 мин)
+- **optimize-realistic.yaml** - полная оптимизация (100 evaluations, ~10-24 часа)
+- **optimize-microrts.yaml** - расширенный набор карт и ботов
+- **experiment-microrts.yaml** - специальные эксперименты
 
-Проект находится в стадии начальной разработки. Большинство модулей содержат заглушки и требуют реализации:
+## Основные команды CLI
 
-- [ ] Интеграция с microRTS
-- [ ] Реализация встроенных ботов
-- [ ] Загрузка ассетов (карты, юниты)
-- [ ] Экспорт отчетов в CSV/JSON/HTML
-- [ ] Полная реализация CLI команд
+```bash
+# Показать справку
+java -jar cli/target/rts-stand-cli.jar --help
 
-## Лицензия
+# Запустить оптимизацию
+java -jar cli/target/rts-stand-cli.jar optimize <config.yaml>
 
-Проект использует лицензию, определенную организацией.
-
+# Опции:
+#   -p, --parallelism <N>  - параллелизм (по умолчанию: кол-во ядер)
+#   -v, --verbose          - подробный вывод
+#   --uppaal-path <path>   - путь к UPPAAL (если нужна верификация)
+```

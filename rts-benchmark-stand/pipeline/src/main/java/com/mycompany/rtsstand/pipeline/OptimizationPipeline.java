@@ -94,7 +94,8 @@ public final class OptimizationPipeline {
                 verifyUppaal,
                 selfPlay::evaluate,
                 cache,
-                outDir
+                outDir,
+                null  // без отслеживания прогресса в этом старом API
         );
 
         // Генерируем dashboard

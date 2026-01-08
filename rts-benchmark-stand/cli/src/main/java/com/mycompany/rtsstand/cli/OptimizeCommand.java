@@ -25,14 +25,13 @@ public class OptimizeCommand implements Callable<Integer> {
 
     @Option(
             names = {"--config", "-c"},
-            description = "Путь к optimize.yaml",
-            required = true
+            description = "Путь к optimize.yaml (по умолчанию: configs/optimize-realistic.yaml)"
     )
     private Path configFile;
 
     @Option(
             names = {"--out", "-o"},
-            description = "Выходная директория. Можно указать как runs (база) или runs/<runId> (полный путь)."
+            description = "Выходная директория (по умолчанию: ${DEFAULT-VALUE})"
     )
     private Path outDir;
 
@@ -45,8 +44,15 @@ public class OptimizeCommand implements Callable<Integer> {
     @Override
     public Integer call() {
         try {
-            OptimizeSpec spec = OptimizeSpecLoader.load(configFile);
-            spec = applyOutOverride(spec, outDir);
+            // Загружаем application.properties
+            AppConfig.load();
+            
+            // Используем дефолтные значения, если не заданы
+            Path config = configFile != null ? configFile : AppConfig.getDefaultOptimizeConfig();
+            Path output = outDir != null ? outDir : AppConfig.getOutputDir();
+            
+            OptimizeSpec spec = OptimizeSpecLoader.load(config);
+            spec = applyOutOverride(spec, output);
 
             if (dryRun) {
                 printPlan(spec);
@@ -56,10 +62,26 @@ public class OptimizeCommand implements Callable<Integer> {
             PipelineRunner runner = PipelineRunner.fromSpec(spec);
             RunArtifacts artifacts = runner.run(spec);
 
-            System.out.println("✓ optimize завершён");
-            System.out.println("runDir: " + artifacts.runDir().toAbsolutePath());
-            System.out.println("pareto: " + artifacts.runDir().resolve("pareto.json").toAbsolutePath());
-            System.out.println("dashboard: " + artifacts.runDir().resolve("dashboard.html").toAbsolutePath());
+            System.out.println("\n✓ Оптимизация завершена");
+            System.out.println("📁 Результаты:");
+            System.out.println("   runDir: " + artifacts.runDir().toAbsolutePath());
+            System.out.println("   pareto: " + artifacts.runDir().resolve("pareto.json").toAbsolutePath());
+            System.out.println("   dashboard: " + artifacts.runDir().resolve("dashboard.html").toAbsolutePath());
+            System.out.println("   логи: " + artifacts.runDir().resolve("logs").toAbsolutePath());
+            
+            // Автоматическое открытие dashboard, если настроено
+            if (AppConfig.isDashboardAutoOpen()) {
+                Path dashboardPath = artifacts.runDir().resolve("dashboard.html");
+                if (dashboardPath.toFile().exists()) {
+                    System.out.println("\n🌐 Открываем dashboard в браузере...");
+                    try {
+                        java.awt.Desktop.getDesktop().browse(dashboardPath.toUri());
+                    } catch (Exception e) {
+                        log.debug("Не удалось открыть dashboard автоматически: {}", e.getMessage());
+                    }
+                }
+            }
+            
             return 0;
         } catch (Exception e) {
             System.err.println("Ошибка optimize: " + e.getMessage());
@@ -71,10 +93,15 @@ public class OptimizeCommand implements Callable<Integer> {
     private static OptimizeSpec applyOutOverride(OptimizeSpec spec, Path outOverride) {
         if (outOverride == null) return spec;
 
-        // Если пользователь передал runs/<runId> и runId не задан — извлекаем его из имени папки
+        // Если пользователь явно передал runs/<runId> и runId не задан — извлекаем его из имени папки
+        // НО: не делаем этого, если outOverride - это просто базовая директория типа "runs"
         String runId = spec.run.runId;
         if ((runId == null || runId.isBlank()) && outOverride.getFileName() != null) {
-            runId = outOverride.getFileName().toString();
+            String fileName = outOverride.getFileName().toString();
+            // Не используем имя директории как runId, если это типичная базовая директория
+            if (!fileName.equals("runs") && !fileName.equals("output") && !fileName.equals("results")) {
+                runId = fileName;
+            }
         }
 
         OptimizeSpec.Run newRun = new OptimizeSpec.Run(

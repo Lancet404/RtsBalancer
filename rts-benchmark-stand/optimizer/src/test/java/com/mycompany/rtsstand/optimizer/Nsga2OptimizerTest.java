@@ -90,10 +90,10 @@ class Nsga2OptimizerTest {
         var optimizer = new Nsga2Optimizer();
 
         Path out1 = tempDir.resolve("run1");
-        var pareto1 = optimizer.optimize(schema, cfg, verifyStatic, verifyUppaal, selfPlay, new EvaluationCache(), out1);
+        var pareto1 = optimizer.optimize(schema, cfg, verifyStatic, verifyUppaal, selfPlay, new EvaluationCache(), out1, null);
 
         Path out2 = tempDir.resolve("run2");
-        var pareto2 = optimizer.optimize(schema, cfg, verifyStatic, verifyUppaal, selfPlay, new EvaluationCache(), out2);
+        var pareto2 = optimizer.optimize(schema, cfg, verifyStatic, verifyUppaal, selfPlay, new EvaluationCache(), out2, null);
 
         assertTrue(selfPlayCalls.get() > 0, "SelfPlay должен быть вызван хотя бы один раз");
 

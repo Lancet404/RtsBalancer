@@ -31,9 +31,9 @@ engine:
 assets:
   # Карты разных размеров для разнообразия стратегий
   maps:
-    - bases8x8           # Маленькая карта - быстрые rush стратегии
-    - basesWorkers16x16  # Средняя карта - баланс между rush и macro
-    - basesWorkers24x24  # Большая карта - macro и turtle стратегии
+    - 8x8/bases8x8           # Маленькая карта - быстрые rush стратегии
+    - 16x16/basesWorkers16x16  # Средняя карта - баланс между rush и macro
+    - 24x24/basesWorkers24x24  # Большая карта - macro и turtle стратегии
   unitSetId: default
   
   # ВСЕ 3 фракции для полного тестирования баланса
@@ -63,14 +63,14 @@ bots:
       type: BUILTIN
       impl: RandomBiased
     
-    - id: ranged-rush
+    - id: greedy-macro
       type: BUILTIN
-      impl: RangedRush
+      impl: GreedyMacro
     
     # Defensive/Macro стратегии - экономика и оборона
-    - id: passive
+    - id: turtle-defense
       type: BUILTIN
-      impl: PassiveAI
+      impl: TurtleDefense
 
 # ───────────────────────────────────────────────────────────────────────────────
 # SELF-PLAY ПАРАМЕТРЫ
@@ -129,9 +129,9 @@ optimizer:
     # Для реалистичной оптимизации нужно больше оценок
     # Но учитывая 2160 матчей на кандидата × 8000 тиков = очень долго!
     # Начнем с разумного бюджета для ночного запуска
-    evaluations: 100      # 100 полных турниров
-    populationSize: 20     # Популяция 20 кандидатов
-    offspringSize: 20      # Генерация 20 потомков
+    evaluations: 20      # 100 полных турниров
+    populationSize: 10     # Популяция 20 кандидатов
+    offspringSize: 3      # Генерация 20 потомков
   
   initialization:
     # Latin Hypercube Sampling для лучшего покрытия пространства параметров
@@ -145,8 +145,8 @@ optimizer:
     # МИНИМИЗИРОВАТЬ:
     minimize:
       - fairness      # Отклонение винрейта от 50% → 0 (идеальный баланс)
-      - apmDeviation  # Отклонение APM от целевого диапазона (50-200 APM)
-      - durationDeviation  # Отклонение длительности от 5 минут
+      - apmProxy      # APM прокси (минимизируем для достижения целевого диапазона 50-200 APM)
+      - avgDuration   # Средняя длительность матча (минимизируем для достижения ~5 минут)
     
     # МАКСИМИЗИРОВАТЬ:
     maximize:

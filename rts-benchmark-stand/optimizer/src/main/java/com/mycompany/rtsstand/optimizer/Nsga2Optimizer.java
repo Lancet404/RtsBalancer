@@ -55,6 +55,7 @@ public final class Nsga2Optimizer {
      * @param selfPlay        self-play оценка (обязателен)
      * @param cache           кэш (может быть null)
      * @param outDir          директория runs/<runId> (может быть null, тогда не пишем файлы)
+     * @param progressListener listener для отслеживания прогресса (может быть null)
      */
     public List<ParetoEntry> optimize(
             ParameterSchema schema,
@@ -63,7 +64,8 @@ public final class Nsga2Optimizer {
             BiFunction<ParameterVector, ParameterSchema, VerificationResult> verifyUppaal,
             Function<ParameterVector, ObjectiveVector> selfPlay,
             EvaluationCache cache,
-            Path outDir
+            Path outDir,
+            OptimizationProgressListener progressListener
     ) throws IOException {
         Objects.requireNonNull(schema, "schema");
         Objects.requireNonNull(config, "config");
@@ -97,11 +99,73 @@ public final class Nsga2Optimizer {
                 init
         );
 
-        // Важно: используем run/step, а не iterate напрямую — иначе счётчик evaluations не обновляется
-        // и можно получить бесконечный цикл остановки.
-        algorithm.run(config.maxEvaluations());
+        // Используем step() в цикле для отслеживания прогресса в реальном времени
+        int maxEvaluations = config.maxEvaluations();
+        while (algorithm.getNumberOfEvaluations() < maxEvaluations) {
+            algorithm.step();
+            
+            // Отслеживание прогресса
+            if (progressListener != null) {
+                int evaluations = algorithm.getNumberOfEvaluations();
+                NondominatedPopulation currentResult = algorithm.getResult();
+                
+                // Подсчитываем feasible решения в текущем парето-фронте
+                int paretoSize = 0;
+                double bestFairness = Double.POSITIVE_INFINITY;
+                double bestDiversity = Double.NEGATIVE_INFINITY;
+                double bestApm = Double.POSITIVE_INFINITY;
+                double bestDuration = Double.POSITIVE_INFINITY;
+                
+                for (Solution s : currentResult) {
+                    if (!s.violatesConstraints()) {
+                        paretoSize++;
+                        double[] objectives = s.getObjectiveValues();
+                        if (objectives.length >= 4) {
+                            double fairness = objectives[0];
+                            double diversity = -objectives[1]; // инвертируем обратно
+                            double apm = objectives[2];
+                            double duration = objectives[3];
+                            
+                            if (fairness < bestFairness) bestFairness = fairness;
+                            if (diversity > bestDiversity) bestDiversity = diversity;
+                            if (apm < bestApm) bestApm = apm;
+                            if (duration < bestDuration) bestDuration = duration;
+                        }
+                    }
+                }
+                
+                // Если нет feasible решений, используем значения по умолчанию
+                if (paretoSize == 0) {
+                    bestFairness = Double.NaN;
+                    bestDiversity = Double.NaN;
+                    bestApm = Double.NaN;
+                    bestDuration = Double.NaN;
+                }
+                
+                progressListener.onProgress(
+                        evaluations,
+                        maxEvaluations,
+                        paretoSize,
+                        bestFairness,
+                        bestDiversity,
+                        bestApm,
+                        bestDuration
+                );
+            }
+        }
 
         NondominatedPopulation result = algorithm.getResult();
+        
+        // Финальный вызов listener
+        if (progressListener != null) {
+            int finalParetoSize = 0;
+            for (Solution s : result) {
+                if (!s.violatesConstraints()) {
+                    finalParetoSize++;
+                }
+            }
+            progressListener.onComplete(algorithm.getNumberOfEvaluations(), finalParetoSize);
+        }
 
         var paretoBuilder = new java.util.ArrayList<ParetoEntry>();
         for (Solution s : result) {
